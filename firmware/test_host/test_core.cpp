@@ -7,6 +7,7 @@
 
 #include "../lib/core/core.h"
 #include "../lib/core/smart.h"
+#include "../lib/core/trace.h"
 
 using namespace bs;
 
@@ -213,7 +214,8 @@ static void protocol_validates_input() {
   PiPower p;
   RamStore store(3);
   Smart smart;
-  Protocol proto(c, p, store, smart);
+  PowerTrace trace;
+  Protocol proto(c, p, store, smart, trace);
   proto.outputs = c.step(T0, banks(60, 60));
   CHECK(proto.handle("PING", T0) == "OK birdsync 1");
   CHECK(proto.handle("SET sensor_min 5", T0) == "OK" && c.cfg.sensor_min == 5);
@@ -500,7 +502,8 @@ static void smart_protocol_and_memory() {
   PiPower p;
   RamStore store(3);
   Smart smart;
-  Protocol proto(c, p, store, smart);
+  PowerTrace trace;
+  Protocol proto(c, p, store, smart, trace);
   CHECK(proto.handle("VOTE great_tit 90", T0) == "OK");
   CHECK(proto.handle("VOTE dodo 90", T0) == "ERR invalid");
   CHECK(proto.handle("VOTE auto 90", T0) == "ERR invalid");
@@ -519,6 +522,86 @@ static void smart_protocol_and_memory() {
   CHECK(other.estimate(automatic).decided);
   CHECK(proto.handle("SPECIES RESET", T0) == "OK");
   CHECK(smart.estimate(automatic).votes == 0);
+}
+
+// --------------------------------------------------------------- power sessions
+static void start_session(PowerTrace &t, uint32_t now) {
+  t.arm();
+  for (int i = 0; i < 40; i++) t.rest(3300, 3, 25);
+  t.begin(now, 1, 63.4f);
+}
+
+static void a_short_sag_is_caught_and_attributed() {
+  PowerTrace t;
+  start_session(t, T0);
+  for (int i = 0; i < 2000; i++) t.sample(3220, 500, 5, 2900);  // 10 s booting
+  CHECK(t.mark("ready"));
+  CHECK(t.mark("live"));
+  for (int i = 0; i < 60000; i++)  // five minutes, one 15 ms burst
+    t.sample(i >= 30000 && i < 30003 ? 2810 : 3180, i >= 30000 && i < 30003 ? 1900 : 650, 5, 2900);
+  const PowerSession &s = t.state().current;
+  CHECK(s.rest_mv == 3300 && s.bank == 1 && s.soc == 63);
+  CHECK(s.min_mv == 2810 && s.peak_ma == 1900);
+  CHECK(std::string(name(static_cast<Activity>(s.min_activity))) == "live");
+  CHECK(s.low_ms == 15 && (s.flags & LOW_VOLTAGE));
+  CHECK(s.by_activity_mv[static_cast<int>(Activity::Boot)] == 3220);
+  CHECK(s.by_activity_mv[static_cast<int>(Activity::Audio)] == 0);
+  // the curve was compressed several times and still holds the burst
+  const PowerCurve &c = t.state().live;
+  CHECK(c.used <= PowerCurve::BINS && c.bin_ms > PowerCurve::FIRST_BIN_MS);
+  int low = 9999;
+  for (int i = 0; i < c.used; i++)
+    if (c.bins[i].min_mv && c.bins[i].min_mv < low) low = c.bins[i].min_mv;
+  CHECK(low == 2810);
+  t.end(T0 + 311);
+  CHECK(!t.open() && t.logged() == 1 && t.logged_at(0).seconds == 311);
+  CHECK(t.state().last.seq == 1);
+  start_session(t, T0 + 4000);
+  CHECK(t.state().last.seq == 1 && t.state().live.seq == 2);  // the previous curve stays
+}
+
+static void restarts_are_noticed() {
+  PowerTrace t;
+  start_session(t, T0);
+  t.sample(3100, 900, 5, 2900);
+  t.mark("ready");
+  t.mark("ready");
+  CHECK(t.state().current.flags & PI_RESTART);
+  PowerTrace::State saved = t.state();  // what was in flash when the power failed
+  PowerTrace after;
+  after.restore(saved);
+  after.recover(true);
+  CHECK(!after.open() && after.logged() == 1);
+  CHECK((after.logged_at(0).flags & (ESP_RESTART | BROWNOUT)) == (ESP_RESTART | BROWNOUT));
+  after.recover(true);
+  CHECK(after.logged() == 1);
+  for (int i = 0; i < 40; i++) {
+    start_session(after, T0 + 100 * i);
+    after.end(T0 + 100 * i + 10);
+  }
+  CHECK(after.logged() == PowerTrace::LOG_SIZE);
+  CHECK(after.logged_at(0).seq + PowerTrace::LOG_SIZE - 1 == after.logged_at(PowerTrace::LOG_SIZE - 1).seq);
+}
+
+static void power_protocol() {
+  Controller c;
+  PiPower p;
+  RamStore store(3);
+  Smart smart;
+  PowerTrace trace;
+  Protocol proto(c, p, store, smart, trace);
+  CHECK(proto.handle("POWER", T0) == "OK count=0 open=0 warn_mv=2900");
+  start_session(trace, T0);
+  trace.sample(3150, 700, 5, 2900);
+  CHECK(proto.handle("MARK live", T0) == "OK");
+  CHECK(proto.handle("MARK boot", T0) == "ERR invalid");
+  CHECK(proto.handle("MARK party", T0) == "ERR invalid");
+  CHECK(proto.handle("POWER", T0).find("min_mv=3150") != std::string::npos);
+  CHECK(proto.handle("TRACE LIVE", T0).find("mv=3150") != std::string::npos);
+  CHECK(proto.handle("TRACE LAST", T0).find("total=0") != std::string::npos);
+  CHECK(proto.handle("TRACE SIDEWAYS", T0) == "ERR syntax");
+  CHECK(proto.handle("SET sag_mv 3000", T0) == "OK" && c.cfg.sag_mv == 3000);
+  CHECK(proto.handle("SET sag_mv 100", T0) == "ERR invalid");
 }
 
 int main() {
@@ -546,6 +629,9 @@ int main() {
   missing_parents_are_noticed();
   identification_photos_are_opt_in_and_limited();
   smart_protocol_and_memory();
+  a_short_sag_is_caught_and_attributed();
+  restarts_are_noticed();
+  power_protocol();
   std::printf("%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

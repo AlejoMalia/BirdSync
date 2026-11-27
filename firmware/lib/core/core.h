@@ -47,6 +47,8 @@ struct Config {
   bool south = false;     // southern hemisphere: seasons shift six months
   bool adapt = true;      // regulate sensors and alerts by species and season
   int id_photos = 0;      // photo sessions a day to identify the resident (0 = off)
+  bool power_trace = true;  // record the voltage before and during every Pi session
+  int sag_mv = 2900;        // warn when the battery falls under this under load
 
   // Returns false (and changes nothing) for unknown keys or invalid values.
   bool set(const std::string &key, const std::string &value);
@@ -201,15 +203,16 @@ class RamStore : public SampleStore {
   std::vector<Sample> data_;
 };
 
-class Smart;  // smart.h
+class Smart;       // smart.h
+class PowerTrace;  // trace.h
 
 // Text protocol shared by Bluetooth, the Pi serial link and the simulator.
 // Each request is one line. A reply is any number of "D ..." lines followed by
 // exactly one "OK ..." or "ERR ..." line.
 class Protocol {
  public:
-  Protocol(Controller &c, PiPower &p, SampleStore &s, Smart &m)
-      : ctl_(c), pi_(p), store_(s), smart_(m) {}
+  Protocol(Controller &c, PiPower &p, SampleStore &s, Smart &m, PowerTrace &t)
+      : ctl_(c), pi_(p), store_(s), smart_(m), trace_(t) {}
 
   std::string handle(const std::string &line, uint32_t now);
 
@@ -228,11 +231,14 @@ class Protocol {
   PiPower &pi_;
   SampleStore &store_;
   Smart &smart_;
+  PowerTrace &trace_;
   std::string wifi_ssid_, wifi_pass_;  // base64, kept only until the Pi reads them
   std::string status(uint32_t now) const;
   std::string activity() const;
   std::string profile() const;
   std::string alerts() const;
+  std::string power() const;
+  std::string curve(bool last, int from) const;
 };
 
 }  // namespace bs

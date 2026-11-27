@@ -36,7 +36,7 @@ test: test-core test-software
 
 test-core:
 	mkdir -p firmware/test_host/build
-	c++ -std=c++17 -Wall -Wextra -Werror firmware/test_host/test_core.cpp firmware/lib/core/core.cpp firmware/lib/core/smart.cpp -o firmware/test_host/build/test_core
+	c++ -std=c++17 -Wall -Wextra -Werror firmware/test_host/test_core.cpp firmware/lib/core/core.cpp firmware/lib/core/smart.cpp firmware/lib/core/trace.cpp -o firmware/test_host/build/test_core
 	./firmware/test_host/build/test_core
 
 test-software:

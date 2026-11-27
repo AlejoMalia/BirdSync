@@ -1,12 +1,12 @@
 :root {
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
-  --grid: #e1e0d9; --axis: #c3c2b7; --s1: #2a78d6; --s2: #eb6834; --accent: #12503a;
+  --grid: #e1e0d9; --axis: #c3c2b7; --s1: #2a78d6; --s2: #eb6834; --s3: #9a9890; --accent: #12503a;
   --accent-ink: #fff; --warn: #d03b3b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --grid: #2c2c2a;
-    --axis: #383835; --s1: #3987e5; --s2: #d95926; --accent: #4fa884; --accent-ink: #07130e;
+    --axis: #383835; --s1: #3987e5; --s2: #d95926; --s3: #77756e; --accent: #4fa884; --accent-ink: #07130e;
   }
 }
 * { box-sizing: border-box; }
@@ -74,3 +74,5 @@ td:first-child, th:first-child { text-align: left; }
   gap: 14px; margin-top: 12px; }
 .fields small { color: var(--ink2); }
 #estimate .tile b { font-size: 19px; }
+#powerLog table { white-space: nowrap; font-size: 13px; }
+#sessionPick { margin-top: 12px; }

@@ -12,6 +12,7 @@
 
 #include "../lib/core/core.h"
 #include "../lib/core/smart.h"
+#include "../lib/core/trace.h"
 
 using namespace bs;
 
@@ -24,7 +25,8 @@ struct World {
   PiPower pi;
   RamStore store;
   Smart smart;
-  Protocol proto{ctl, pi, store, smart};
+  PowerTrace trace;
+  Protocol proto{ctl, pi, store, smart, trace};
   uint32_t next_weigh = 0;
   double bird = 18.6;  // a great tit
   int stage = 1;
@@ -67,6 +69,18 @@ struct World {
     return 4.0 * sun * sin((hour - 7) / 12 * M_PI);
   }
 
+  // Invented electrical behaviour: draw by activity, with short Wi-Fi bursts.
+  static uint16_t draw_ma(uint8_t activity, uint32_t k) {
+    static const int base[] = {2, 800, 380, 620, 760, 450};
+    int ma = base[activity] + static_cast<int>(chance(k) * 60);
+    if (activity >= 2 && chance(k * 7 + 3) < 0.03) ma += 700;
+    return static_cast<uint16_t>(ma);
+  }
+  // Battery voltage = resting voltage minus the drop in its internal resistance.
+  uint16_t volts(int bank, int ma) const {
+    return static_cast<uint16_t>(3000 + 4.5 * soc[bank] - 0.18 * ma);
+  }
+
   void tick(uint32_t dt) {
     now += dt;
     Inputs &in = proto.inputs;
@@ -84,7 +98,20 @@ struct World {
     }
     in.advice = smart.advice(ctl.cfg);
     proto.outputs = ctl.step(now, in);
+    bool was_on = pi.powered();
     pi.step(now, proto.outputs.want_pi, pi.shutdown_requested());
+    int bank = ctl.save().supply;
+    if (!was_on && pi.powered() && ctl.cfg.power_trace) {  // one second at rest first
+      trace.arm();
+      for (int k = 0; k < 8; k++) trace.rest(volts(bank, 2 + k % 2), 2 + k % 2, 125);
+      trace.begin(now, bank, soc[bank]);
+    }
+    if (trace.open() && pi.powered())
+      for (uint32_t ms = 0; ms < dt * 1000; ms += 100) {
+        uint16_t draw = draw_ma(trace.state().activity, now * 10 + ms / 100);
+        trace.sample(volts(bank, draw), draw, 100, ctl.cfg.sag_mv);
+      }
+    if (was_on && !pi.powered()) trace.end(now);
     // energy balance in watt seconds -> percent
     double load_w = 0.006 + (pi.powered() ? 2.1 : 0) + (proto.outputs.counter ? 0.1 : 0);
     int s = ctl.save().supply;

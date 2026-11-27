@@ -56,6 +56,7 @@ def test_every_panel_text_exists():
     assert all(f"'{code}'" in js for code in species)
     used |= {f"species_{x}" for x in species + ["auto", "generic"]}
     used |= {f"hemisphere_{x}" for x in ("north", "south")}
+    used |= {f"act_{x}" for x in ("rest", "boot", "idle", "live", "record", "audio")}
     cpp = (ROOT / "firmware" / "lib" / "core" / "smart.cpp").read_text()
     alerts = re.findall(r'"(\w+)"', cpp.split("const char *name(Alert a)")[1].split("};")[0])
     phases = re.findall(r'"(\w+)"', cpp.split("const char *name(Phase p)")[1].split("};")[0])
@@ -310,3 +311,43 @@ def test_old_databases_are_upgraded(tmp_path):
     rows = store.history(0)
     assert rows[0]["visits"] is None and rows[1]["visits"] == 3
     assert store.history(0, 1)[0]["visits"] == 3      # thinning keeps the sum
+
+
+def test_voltage_is_recorded_for_each_camera_session(running):
+    service, base = running
+    c = Client(base)
+    c.call("/api/login", {"password": PASSWORD})
+    assert c.call("/api/power")[1] == {"sessions": [], "warn_mv": 2900}
+    for _ in range(2):
+        service.camera_on(2)
+        service.link.request("ADVANCE 20")
+        service.sync()
+        service.frame("indoor")                     # live view
+        service.link.request("ADVANCE 20")
+        service.record_audio(1)
+        service.sync()
+        running_now = c.call("/api/power")[1]["sessions"][0]
+        assert running_now["open"] == 1 and running_now["has_curve"]
+        service.camera_off()
+        service.link.request("ADVANCE 120")
+        service.sync()
+    sessions = c.call("/api/power")[1]["sessions"]
+    assert len(sessions) == 2 and not any(s["open"] for s in sessions)
+    last = sessions[0]
+    assert last["rest_mv"] > last["min_mv"] > 2500 and last["peak_ma"] > 500
+    assert last["boot_mv"] and last["live_mv"] and last["audio_mv"]
+    assert last["flags"] & 4 == 0
+    curve = c.call(f"/api/power/curve?seq={last['seq']}&start={last['start']}")[1]
+    assert curve[0]["act"] == "rest" and min(p["mv"] for p in curve) == last["min_mv"]
+    assert 20 < len(curve) <= 240
+    assert c.call("/api/power.csv")[1].count(b"\n") == 3
+    # a higher warning level marks the next session
+    assert c.call("/api/config", {"sag_mv": "3200"})[0] == 200
+    service.link.request("SIM soc_a 35")
+    service.link.request("SIM soc_b 35")
+    service.link.request("ADVANCE 5")
+    service.camera_on(2)
+    service.link.request("ADVANCE 60")
+    service.sync()
+    newest = c.call("/api/power")[1]["sessions"][0]
+    assert newest["flags"] & 1 and newest["low_ms"] > 0

@@ -288,6 +288,8 @@ def build(lang):
     story += [p(T["smart_species_title"], H2), table(rows, [0.30, 0.13, 0.13, 0.13, 0.15, 0.16]),
               p(T["smart_species_note"], SMALL)]
 
+    story += [p(T["power_title"], H2)] + bullets(T["power_list"])
+
     section("s_place")
     story += bullets(T["place_list"])
     story += [Spacer(1, 3 * mm), table(T["care_table"], [0.22, 0.78])]

@@ -15,14 +15,17 @@
 #include <Wire.h>
 #include <driver/gpio.h>
 #include <esp_sleep.h>
+#include <esp_system.h>
 #include <sys/time.h>
 
+#include <algorithm>
 #include <sstream>
 
 #include "core.h"
 #include "monitors.h"
 #include "pins.h"
 #include "smart.h"
+#include "trace.h"
 
 namespace {
 
@@ -88,7 +91,8 @@ bs::Controller ctl;
 bs::PiPower piPower;
 FlashStore store;
 bs::Smart smart;
-bs::Protocol proto(ctl, piPower, store, smart);
+bs::PowerTrace trace;
+bs::Protocol proto(ctl, piPower, store, smart, trace);
 bs::SocEstimator soc[2];
 bs::BeamCounter beams;
 
@@ -112,10 +116,113 @@ HardwareSerial piSerial(2);
 
 uint32_t now() { return static_cast<uint32_t>(time(nullptr)); }
 
+// The Wire library locks single transactions, but its receive buffer is read
+// afterwards: every I2C user takes this lock, because the voltage sampler runs
+// beside the main loop.
+SemaphoreHandle_t i2cMutex;
+struct I2cLock {
+  I2cLock() { xSemaphoreTake(i2cMutex, portMAX_DELAY); }
+  ~I2cLock() { xSemaphoreGive(i2cMutex); }
+};
+
+// -------------------------------------------------------------- voltage sampler
+struct Reading {
+  uint16_t mv = 0, ma = 0;  // lowest voltage and highest draw since the last one sent
+  uint32_t ms = 0;
+};
+constexpr uint32_t SAMPLE_PERIOD_MS = 4;
+constexpr uint32_t TRACE_SAVE_MS = 30000;
+QueueHandle_t readings;
+volatile bool sampling = false;
+volatile int sampledBank = 0;
+
+bool readBank(int bank, uint16_t &mv, uint16_t &ma) {
+  float v = 0, current = 0;
+  I2cLock lock;
+  if (!inaBank[bank].volts(v) || !inaBank[bank].milliamps(current)) return false;
+  mv = static_cast<uint16_t>(v * 1000);
+  ma = current < 0 ? static_cast<uint16_t>(std::min(-current, 65000.0f)) : 0;  // negative: draining
+  return true;
+}
+
+// On the other core, so a slow sensor or Bluetooth reply cannot hide a dip.
+void samplerTask(void *) {
+  Reading held;
+  uint32_t last = 0;
+  for (;;) {
+    if (!sampling) {
+      held = Reading{};
+      last = 0;
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
+    uint16_t mv, ma;
+    if (readBank(sampledBank, mv, ma)) {
+      uint32_t t = millis();
+      held.ms += last ? t - last : SAMPLE_PERIOD_MS;
+      last = t;
+      if (!held.mv || mv < held.mv) held.mv = mv;
+      held.ma = std::max(held.ma, ma);
+      // a full queue keeps accumulating here: no minimum is lost
+      if (xQueueSend(readings, &held, 0) == pdTRUE) held = Reading{};
+    }
+    vTaskDelay(pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
+  }
+}
+
+void drainReadings() {
+  Reading r;
+  while (xQueueReceive(readings, &r, 0) == pdTRUE)
+    trace.sample(r.mv, r.ma, r.ms, ctl.cfg.sag_mv);
+}
+
+void saveTrace() {
+  File f = LittleFS.open("/power.bin", "w");
+  if (f) f.write(reinterpret_cast<const uint8_t *>(&trace.state()), sizeof(bs::PowerTrace::State));
+}
+
+void loadTrace() {
+  static bs::PowerTrace::State saved;  // too large for the stack
+  File f = LittleFS.open("/power.bin", "r");
+  if (!f || f.size() != sizeof saved ||
+      f.read(reinterpret_cast<uint8_t *>(&saved), sizeof saved) != sizeof saved)
+    return;
+  f.close();
+  trace.restore(saved);
+  if (trace.open()) {  // the house restarted in the middle of a session
+    trace.recover(esp_reset_reason() == ESP_RST_BROWNOUT);
+    saveTrace();
+  }
+}
+
+// One second of readings at rest, taken just before the Pi gets power.
+void startTrace(uint32_t t) {
+  xQueueReset(readings);
+  trace.arm();
+  for (int i = 0; i < 40; i++) {
+    uint16_t mv, ma;
+    sampledBank = ctl.save().supply;
+    if (readBank(sampledBank, mv, ma)) trace.rest(mv, ma, 25);
+    delay(25);
+  }
+  trace.begin(t, sampledBank, proto.inputs.bank[sampledBank].soc);
+  saveTrace();
+  sampling = true;
+}
+
+void stopTrace(uint32_t t) {
+  sampling = false;
+  delay(2 * SAMPLE_PERIOD_MS);
+  drainReadings();
+  trace.end(t);
+  saveTrace();
+}
+
 void setClock(uint32_t t) {
   timeval tv{static_cast<time_t>(t), 0};
   settimeofday(&tv, nullptr);
 }
+
 
 // ------------------------------------------------------------------- settings
 void loadConfig() {
@@ -183,9 +290,12 @@ void readBatteries() {
     bs::Bank &b = proto.inputs.bank[i];
     float v = b.volts, ma = 0;
     double mah = rtcCharge[i];
-    inaBank[i].volts(v);
-    inaBank[i].milliamps(ma);
-    inaBank[i].charge_mah(mah);
+    {
+      I2cLock lock;
+      inaBank[i].volts(v);
+      inaBank[i].milliamps(ma);
+      inaBank[i].charge_mah(mah);
+    }
     float delta = soc[i].soc < 0 ? 0 : static_cast<float>(mah - rtcCharge[i]);
     rtcCharge[i] = mah;
     b.volts = v;
@@ -196,6 +306,7 @@ void readBatteries() {
     // a missing probe blocks charging: report a temperature outside the window
     b.temp_c = t == DEVICE_DISCONNECTED_C ? -100 : t;
   }
+  I2cLock lock;
   proto.inputs.solar_w = inaSolar.watts();
 }
 
@@ -204,22 +315,34 @@ void takeSample() {
   s.t = now();
   sensors_event_t h, t;
   bs::Environment env;
-  env.nest_ok = sht.getEvent(&h, &t);
+  {
+    I2cLock lock;
+    env.nest_ok = sht.getEvent(&h, &t);
+  }
   if (env.nest_ok) {
     s.nest_c = t.temperature;
     s.nest_rh = h.relative_humidity;
     proto.inputs.nest_c = t.temperature;
   }
-  bme.takeForcedMeasurement();
-  s.out_c = bme.readTemperature();
-  s.out_rh = bme.readHumidity();
-  s.hpa = bme.readPressure() / 100.0f;
+  {
+    I2cLock lock;
+    bme.takeForcedMeasurement();
+    s.out_c = bme.readTemperature();
+    s.out_rh = bme.readHumidity();
+    s.hpa = bme.readPressure() / 100.0f;
+  }
   env.out_ok = !isnan(s.out_c) && !isnan(s.hpa);
   if (!env.out_ok) s.out_c = s.out_rh = s.hpa = 0;
   else proto.inputs.outdoor_c = s.out_c;
-  light.configure(BH1750::ONE_TIME_HIGH_RES_MODE);
+  {
+    I2cLock lock;
+    light.configure(BH1750::ONE_TIME_HIGH_RES_MODE);
+  }
   delay(180);
-  s.lux = light.readLightLevel();
+  {
+    I2cLock lock;
+    s.lux = light.readLightLevel();
+  }
   scale.power_up();
   if (scale.wait_ready_timeout(600)) {
     s.weight_g = gramsFrom(scale.read_average(5));
@@ -249,15 +372,22 @@ void controlStep() {
   uint32_t t = now();
   proto.inputs.advice = smart.advice(ctl.cfg);
   proto.outputs = ctl.step(t, proto.inputs);
+  bool wasOn = piPower.powered();
   piPower.step(t, proto.outputs.want_pi, digitalRead(PIN_PI_HALTED));
+  sampledBank = ctl.save().supply;
+  if (!wasOn && piPower.powered() && ctl.cfg.power_trace) startTrace(t);  // before apply()
   apply(proto.outputs);
+  if (wasOn && !piPower.powered() && trace.open()) stopTrace(t);
   if (proto.config_dirty) {
     prefs.putString("config", ctl.cfg.dump().c_str());
     proto.config_dirty = false;
   }
   if (proto.new_time) {
     setClock(proto.new_time);
-    rtc.adjust(DateTime(proto.new_time));
+    {
+      I2cLock lock;
+      rtc.adjust(DateTime(proto.new_time));
+    }
     rtcNextSample = 0;
     proto.new_time = 0;
   }
@@ -334,6 +464,7 @@ void serveLinks() {
       bleReply("ERR pi_only");  // these two belong to the wired Pi link
       continue;
     }
+    drainReadings();
     std::string r = proto.handle(line, now());
     controlStep();
     bleReply(r);
@@ -342,6 +473,7 @@ void serveLinks() {
   while (piPower.powered() && piSerial.available()) {
     char c = piSerial.read();
     if (c == '\n') {
+      drainReadings();  // so a mark applies from this moment on
       std::string r = proto.handle(buf.c_str(), now());
       buf = "";
       controlStep();
@@ -382,12 +514,15 @@ void setup() {
   pinMode(PIN_BEAM_INNER, INPUT);
   drive(PIN_BEAM_LED, LOW);
   bleLines = xQueueCreate(8, 208);
+  i2cMutex = xSemaphoreCreateMutex();
+  readings = xQueueCreate(256, sizeof(Reading));
 
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   prefs.begin("birdsync");
   loadConfig();
   LittleFS.begin(true);
   store.begin(rtcValid ? rtcNextSeq : prefs.getUInt("seq", 1));
+  loadTrace();
 
   if (rtc.begin() && !rtc.lostPower()) setClock(rtc.now().unixtime());
   sht.begin();
@@ -417,6 +552,7 @@ void setup() {
     }
   }
   piSerial.setPins(PIN_PI_RX, PIN_PI_TX);
+  xTaskCreatePinnedToCore(samplerTask, "volts", 3072, nullptr, 2, nullptr, 0);
 
   readBatteries();
   if (now() >= rtcNextSample) {
@@ -440,8 +576,14 @@ void setup() {
   bool piUartOpen = false;
   uint32_t lastTick = millis();
   uint32_t lastWeigh = millis();
+  uint32_t lastSave = millis();
   while (true) {
     finishWeighing();
+    drainReadings();
+    if (trace.open() && millis() - lastSave >= TRACE_SAVE_MS) {
+      lastSave = millis();
+      saveTrace();  // so a brown-out still leaves the minimum behind
+    }
     if (millis() - lastWeigh >= static_cast<uint32_t>(ctl.cfg.ble_period_s) * 1000) {
       lastWeigh = millis();
       startWeighing();  // while awake for longer than one wake-up

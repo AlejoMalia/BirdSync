@@ -155,6 +155,13 @@ class Handler(BaseHTTPRequestHandler):
                 int(svc.state.get("time", time.time())) - hours * 3600, 600))
         if path == "/api/config":
             return self.json(svc.config())
+        if path == "/api/power":
+            return self.json({"sessions": svc.storage.sessions(), "warn_mv": svc.power_warn})
+        if path == "/api/power/curve":
+            return self.json(svc.storage.curve(int(q["seq"]), int(q["start"])))
+        if path == "/api/power.csv":
+            return self.send(200, svc.storage.power_csv().encode(), "text/csv",
+                             [("Content-Disposition", "attachment; filename=birdsync-power.csv")])
         if path == "/api/estimate":
             return self.json(estimate(q, svc.state))
         if path == "/api/gallery":

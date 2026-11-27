@@ -89,7 +89,7 @@ def build_simulator():
     src = REPO / "firmware" / "test_host"
     binary = src / "build" / "sim"
     core = REPO / "firmware" / "lib" / "core"
-    sources = [src / "sim_main.cpp", core / "core.cpp", core / "smart.cpp"]
+    sources = [src / "sim_main.cpp", core / "core.cpp", core / "smart.cpp", core / "trace.cpp"]
     if binary.exists() and binary.stat().st_mtime >= max(
             p.stat().st_mtime for p in sources + list(core.glob("*.h"))):
         return binary

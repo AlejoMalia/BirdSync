@@ -6,7 +6,7 @@
 
 **A solar-powered smart nest box for small birds: two cameras, sensors, a weighing nest, Wi-Fi and Bluetooth — and it saves energy by default.**
 
-[360°](#360-view) · [Features](#features) · [Smart behaviour](#smart-behaviour) · [Assembly plan](#assembly-plan-a3) · [Architecture](#architecture) · [Energy](#energy) · [Panel](#web-panel) · [Build it](#build-it) · [Try it](#try-it-without-hardware) · [Status](#project-status)
+[360°](#360-view) · [Features](#features) · [Smart behaviour](#smart-behaviour) · [Assembly plan](#assembly-plan-a3) · [Voltage](#voltage-during-camera-sessions) · [Architecture](#architecture) · [Energy](#energy) · [Panel](#web-panel) · [Build it](#build-it) · [Try it](#try-it-without-hardware) · [Status](#project-status)
 
 > **Design version 0.1.** The model, drawings, control logic and web panel are checked on a computer and the ESP32 firmware compiles. Nothing has been printed, wired or tested outdoors.
 
@@ -143,6 +143,19 @@ Planning figures, not measurements: 38.4 Wh of battery, about 11.7 Wh of winter 
 
 Details: [hardware/energy.md](hardware/energy.md)
 
+## Voltage during camera sessions
+
+A Wi-Fi burst or the boot of the Pi can reset the house even when the battery looks fine at rest, so daily averages are not enough.
+
+- The ESP32 reads the battery for one second **just before** powering the Pi, then samples about every 4 ms until the Pi is off.
+- Each dip is tagged with what the Pi was doing: booting, idle, live view, recording or sound.
+- The panel shows the curve, the lowest voltage by activity, the trend across sessions and the pause since the previous one, which helps tune how long and how often to use the camera. CSV download included.
+- It flags readings under the warning level (2900 mV, adjustable) and restarts in the middle of a session.
+
+It is on by default because it only runs while the Pi is already powered; turn it off in the settings. It measures the **battery side only**: check the Pi's 5 V line with an oscilloscope on the first prototype. The screen below comes from the simulator, so its numbers are invented.
+
+<p align="center"><img src="docs/images/power_en.jpg" alt="Battery voltage before and during a camera session" width="70%"></p>
+
 ## Web panel
 
 Live view, history charts, gallery, batteries and an autonomy preview before you change a setting. Screens from the simulator.
@@ -217,7 +230,7 @@ Open <http://127.0.0.1:8080>. The password is written to `software/data/first-pa
 
 ### Firmware
 
-Needs [PlatformIO](https://platformio.org/). Compiled size: 69.8 % of flash, 8.6 % of RAM.
+Needs [PlatformIO](https://platformio.org/). Compiled size: 70.8 % of flash, 10.0 % of RAM.
 
 ```bash
 make firmware
@@ -260,11 +273,12 @@ i18n/        English and Spanish texts
 | Area | State |
 |---|---|
 | 3D model: watertight, fits the bed, checked pairs and door swing free of collisions | ✅ checked in software |
-| Control and smart logic (1307 checks on invented data) and Pi software (15 tests) | ✅ passing |
+| Control, smart and voltage logic (1336 checks on invented data) and Pi software (16 tests) | ✅ passing |
 | Web panel in simulation | ✅ tried in a browser |
 | ESP32 firmware | ✅ compiles · ⬜ untested on the board |
 | Activity, species, phases and alerts with real birds | ⬜ tuned on invented data only |
 | Picture model | ⬜ never run with the real model |
+| Voltage capture on real hardware, 5 V line | ⬜ needs a prototype and an oscilloscope |
 | Real component sizes | ⬜ several unverified |
 | Battery switching circuit | ⬜ design only — bench test first |
 | Printing, sealing, heat, Bluetooth, cameras, power draw | ⬜ needs a prototype |

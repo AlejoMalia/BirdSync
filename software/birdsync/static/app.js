@@ -217,7 +217,9 @@ function timeLabel(ts) {
     : d.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
 }
 
-function chart(rows, title, unit, series) {
+function chart(rows, title, unit, series, opts = {}) {
+  const xText = opts.tick || timeLabel;
+  const rowText = opts.row || ((r) => new Date(r.t * 1000).toLocaleString(lang));
   rows = rows.filter((r) => series.some((s) => r[s.key] !== null));
   if (!rows.length) return el('div', {});
   const W = 860, H = 210, L = 44, R = 12, Top = 10, B = 24;
@@ -235,7 +237,7 @@ function chart(rows, title, unit, series) {
   for (let i = 0; i <= 4; i++) {
     const v = t0 + ((t1 - t0) * i) / 4;
     root.append(svg('text', { x: X(v), y: H - 6,
-      'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' }, timeLabel(v)));
+      'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' }, xText(v)));
   }
   series.forEach((s, i) => {
     const d = rows.filter((r) => r[s.key] !== null)
@@ -264,7 +266,7 @@ function chart(rows, title, unit, series) {
       dots[i].setAttribute('cx', X(best.t));
       dots[i].setAttribute('cy', Y(best[s.key] ?? lo));
     });
-    tip.replaceChildren(el('div', {}, new Date(best.t * 1000).toLocaleString(lang)),
+    tip.replaceChildren(el('div', {}, rowText(best)),
       ...series.map((s) => el('div', {}, `${s.label}: ${fmt(best[s.key])} ${unit}`)));
     tip.hidden = false;
     const px = (X(best.t) / W) * rect.width;
@@ -287,8 +289,8 @@ function chart(rows, title, unit, series) {
   }
   const table = el('table', {}, el('tr', {}, el('th', {}, t('time')),
     ...series.map((s) => el('th', {}, s.label))));
-  for (const r of rows.slice(-100).reverse()) {
-    table.append(el('tr', {}, el('td', {}, new Date(r.t * 1000).toLocaleString(lang)),
+  for (const r of (opts.allRows ? rows : rows.slice(-100).reverse())) {
+    table.append(el('tr', {}, el('td', {}, rowText(r)),
       ...series.map((s) => el('td', {}, fmt(r[s.key])))));
   }
   card.append(box, el('details', {}, el('summary', {}, t('table')),
@@ -300,6 +302,7 @@ async function loadHistory() {
   for (const b of document.querySelectorAll('.range')) {
     b.setAttribute('aria-pressed', +b.dataset.hours === hours);
   }
+  loadPower();
   try {
     const rows = await api(`api/history?hours=${hours}`);
     if (!rows.length) {
@@ -319,6 +322,80 @@ async function loadHistory() {
         t('presence_chart'), 'min', [{ key: 'present_min', label: t('presence_chart') }]),
       chart(rows, t('solar_power'), 'W', [{ key: 'solar_w', label: t('solar_power') }]),
     );
+  } catch (e) { fail(e); }
+}
+
+/* ------------------------------------------------------------- voltage */
+let picked = null;
+
+function sessionNotes(s) {
+  const notes = [];
+  if (s.open) notes.push(t('session_running'));
+  if (s.flags & 1) notes.push(`${t('flag_low')} (${fmt(s.low_ms, 0)} ms)`);
+  if (s.flags & 8) notes.push(t('flag_brownout'));
+  else if (s.flags & 2) notes.push(t('flag_esp'));
+  if (s.flags & 4) notes.push(t('flag_pi'));
+  return notes.join(' · ') || '–';
+}
+
+async function loadPower() {
+  try {
+    const { sessions, warn_mv: warn } = await api('api/power');
+    if (!sessions.length) {
+      $('powerLog').replaceChildren(el('p', { class: 'muted' }, t('power_none')));
+      $('sessionPick').hidden = true;
+      $('powerCharts').replaceChildren();
+      return;
+    }
+    const head = ['started', 'power_length', 'power_rest', 'power_min', 'power_drop', 'power_during',
+      'power_peak', 'power_gap', 'power_notes'];
+    const table = el('table', {}, el('tr', {}, ...head.map((k) => el('th', {}, t(k)))));
+    sessions.forEach((s, i) => {
+      const older = sessions[i + 1];
+      const gap = older ? Math.max(0, s.start - older.start - older.seconds) / 60 : null;
+      table.append(el('tr', {}, ...[when(s.start), `${s.seconds} s`, `${s.rest_mv} mV`,
+        `${s.min_mv} mV`, `${s.rest_mv - s.min_mv} mV`, t('act_' + s.min_at), `${s.peak_ma} mA`,
+        gap === null ? '–' : `${fmt(gap, 0)} min`, sessionNotes(s)].map((v) => el('td', {}, v))));
+    });
+    $('powerLog').replaceChildren(table);
+
+    const id = (s) => `${s.seq}:${s.start}`;
+    const drawable = sessions.filter((s) => s.has_curve);
+    if (!drawable.some((s) => id(s) === picked)) picked = drawable.length ? id(drawable[0]) : null;
+    $('sessionPick').hidden = !drawable.length;
+    $('session').replaceChildren(...drawable.map((s) =>
+      el('option', { value: id(s) }, `#${s.seq} · ${when(s.start)}`)));
+    if (picked) $('session').value = picked;
+
+    const cards = [];
+    const chosen = drawable.find((s) => id(s) === picked);
+    if (chosen) {
+      const points = (await api(`api/power/curve?seq=${chosen.seq}&start=${chosen.start}`))
+        .map((p) => ({ t: p.ms / 1000, mv: p.mv, ma: p.ma, rest: chosen.rest_mv, warn,
+          act: p.act }));
+      if (points.length) {
+        const opts = { tick: (v) => `${fmt(v, 0)} s`, allRows: true,
+          row: (r) => `${fmt(r.t, 2)} s · ${t('act_' + r.act)}` };
+        cards.push(chart(points, t('power_voltage'), 'mV', [{ key: 'mv', label: t('power_lowest') },
+          { key: 'rest', label: t('power_rest') }, { key: 'warn', label: t('power_warning') }], opts),
+        chart(points, t('power_current'), 'mA', [{ key: 'ma', label: t('power_current') }], opts));
+      }
+      const uses = ['boot', 'idle', 'live', 'record', 'audio'].filter((a) => chosen[a + '_mv']);
+      const byUse = el('table', {}, el('tr', {}, el('th', {}, t('power_during')),
+        el('th', {}, t('power_min')), el('th', {}, t('power_drop'))));
+      for (const a of uses) {
+        byUse.append(el('tr', {}, el('td', {}, t('act_' + a)), el('td', {}, `${chosen[a + '_mv']} mV`),
+          el('td', {}, `${chosen.rest_mv - chosen[a + '_mv']} mV`)));
+      }
+      cards.push(el('div', { class: 'card' }, el('h2', {}, t('power_by_use')), byUse));
+    }
+    if (sessions.length > 1) {
+      const trend = sessions.slice().reverse().map((s) => ({ t: s.start, rest: s.rest_mv,
+        low: s.min_mv }));
+      cards.push(chart(trend, t('power_trend'), 'mV', [{ key: 'rest', label: t('power_rest') },
+        { key: 'low', label: t('power_lowest') }]));
+    }
+    $('powerCharts').replaceChildren(...cards);
   } catch (e) { fail(e); }
 }
 
@@ -357,6 +434,8 @@ const FIELDS = [
   ['counter', 'check'],
   ['heat', 'check'],
   ['heat_below_c', 'number', [-20, 15]],
+  ['power_trace', 'check'],
+  ['sag_mv', 'number', [2500, 3200]],
 ];
 const SMART_FIELDS = [
   ['species', 'select', ['auto', 'generic', 'blue_tit', 'coal_tit', 'crested_tit', 'great_tit',
@@ -477,6 +556,7 @@ $('config').addEventListener('submit', async (ev) => {
     notice(t('saved'));
   } catch (e) { fail(e); }
 });
+$('session').addEventListener('change', () => { picked = $('session').value; loadPower(); });
 $('forget').addEventListener('click', () => {
   if (window.confirm(t('confirm_forget'))) act('api/resident/reset', {}, 'saved');
 });

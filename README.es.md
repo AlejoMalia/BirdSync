@@ -6,7 +6,7 @@
 
 **Una casita nido inteligente y solar para pájaros pequeños: dos cámaras, sensores, nido con báscula, WiFi y Bluetooth — y ahorra energía por defecto.**
 
-[360°](#vista-360) · [Funciones](#funciones) · [Comportamiento inteligente](#comportamiento-inteligente) · [Plano de montaje](#plano-de-montaje-a3) · [Arquitectura](#arquitectura) · [Energía](#energía) · [Panel](#panel-web) · [Constrúyela](#constrúyela) · [Pruébalo](#pruébalo-sin-hardware) · [Estado](#estado-del-proyecto)
+[360°](#vista-360) · [Funciones](#funciones) · [Comportamiento inteligente](#comportamiento-inteligente) · [Plano de montaje](#plano-de-montaje-a3) · [Voltaje](#voltaje-durante-las-sesiones-de-cámara) · [Arquitectura](#arquitectura) · [Energía](#energía) · [Panel](#panel-web) · [Constrúyela](#constrúyela) · [Pruébalo](#pruébalo-sin-hardware) · [Estado](#estado-del-proyecto)
 
 > **Versión de diseño 0.1.** El modelo, los planos, la lógica de control y el panel web están comprobados en un ordenador y el firmware del ESP32 compila. No se ha impreso, cableado ni probado nada en exterior.
 
@@ -143,6 +143,19 @@ Cifras de diseño, no mediciones: 38,4 Wh de batería y unos 11,7 Wh de captaci�
 
 Detalle: [hardware/energy.es.md](hardware/energy.es.md)
 
+## Voltaje durante las sesiones de cámara
+
+Una ráfaga de wifi o el arranque de la Pi pueden reiniciar la casa aunque la batería parezca bien en reposo, así que la media diaria no basta.
+
+- El ESP32 lee la batería durante un segundo **justo antes** de encender la Pi y después muestrea cada 4 ms aproximadamente hasta que se apaga.
+- Cada caída queda etiquetada con lo que hacía la Pi: arranque, espera, directo, grabación o sonido.
+- El panel muestra la curva, el voltaje mínimo por actividad, la tendencia entre sesiones y la pausa desde la anterior, para ajustar cuánto y cada cuánto usar la cámara. Con descarga en CSV.
+- Marca las lecturas bajo el nivel de aviso (2900 mV, ajustable) y los reinicios en mitad de una sesión.
+
+Viene activado porque solo funciona con la Pi ya encendida; se apaga en los ajustes. Mide **solo el lado de la batería**: revisa la línea de 5 V de la Pi con un osciloscopio en el primer prototipo. La pantalla de abajo es del simulador, así que sus cifras son inventadas.
+
+<p align="center"><img src="docs/images/power_es.jpg" alt="Voltaje de la batería antes y durante una sesión de cámara" width="70%"></p>
+
 ## Panel web
 
 Vista en directo, gráficas, galería, baterías y previsión de autonomía antes de cambiar un ajuste. Capturas del simulador.
@@ -217,7 +230,7 @@ Abre <http://127.0.0.1:8080>. La contraseña se escribe en `software/data/first-
 
 ### Firmware
 
-Necesita [PlatformIO](https://platformio.org/). Tamaño compilado: 69,8 % de la flash y 8,6 % de la RAM.
+Necesita [PlatformIO](https://platformio.org/). Tamaño compilado: 70,8 % de la flash y 10,0 % de la RAM.
 
 ```bash
 make firmware
@@ -260,11 +273,12 @@ i18n/        textos en inglés y español
 | Área | Estado |
 |---|---|
 | Modelo 3D: estanco, cabe en la cama, parejas comprobadas y puerta sin colisiones | ✅ comprobado por software |
-| Lógica de control e inteligente (1307 comprobaciones con datos inventados) y software de la Pi (15 pruebas) | ✅ superadas |
+| Lógica de control, inteligente y de voltaje (1336 comprobaciones con datos inventados) y software de la Pi (16 pruebas) | ✅ superadas |
 | Panel web en simulación | ✅ probado en navegador |
 | Firmware del ESP32 | ✅ compila · ⬜ sin probar en la placa |
 | Actividad, especie, fases y avisos con aves reales | ⬜ ajustados solo con datos inventados |
 | Modelo de imagen | ⬜ nunca ejecutado con el modelo real |
+| Captura de voltaje en hardware real, línea de 5 V | ⬜ requiere prototipo y osciloscopio |
 | Medidas reales de componentes | ⬜ varias sin verificar |
 | Circuito de conmutación de baterías | ⬜ solo diseño — probar antes en mesa |
 | Impresión, estanqueidad, calor, Bluetooth, cámaras, consumo | ⬜ requiere prototipo |

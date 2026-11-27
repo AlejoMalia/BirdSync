@@ -1,4 +1,5 @@
 """The Pi's job while it is awake: sync data, serve cameras, shut down when told."""
+import contextlib
 import subprocess
 import threading
 import time
@@ -15,6 +16,7 @@ MOTION_COOLDOWN_S = 60
 HOTSPOT_AFTER_S = 90
 DARK_LUX = 5
 LOOK_PERIOD_S = 15      # how often a running camera is shown to the classifier
+SIM_BOOT_S = 10         # the simulated Pi takes this long to report ready
 
 
 class Service:
@@ -47,6 +49,11 @@ class Service:
             self.classifier, self.vision_error = None, str(e)
         self._looked = 0.0
         self._photo_taken = False
+        self.power_warn = 2900
+        self._marked = None        # what the ESP32 was last told the Pi is doing
+        self._powered_at = None    # simulation only: when this session started
+        self._busy = []
+        self._curve_seq = None     # newest finished session whose curve is stored
         self.error = ""
         self._stop = threading.Event()
         self._started = time.monotonic()
@@ -68,6 +75,8 @@ class Service:
         self.profile = self.link.request("PROFILE")[1]
         self.activity = self.link.request("ACTIVITY")[1]
         self.alerts = self.link.request("ALERTS")[0]
+        self.note_activity()
+        self.sync_power()
         if self.state.get("wifi") and not self.s.simulate:
             _, creds = self.link.request("WIFI?")
             wifi.connect(creds["ssid"], creds["pass"])
@@ -108,6 +117,64 @@ class Service:
     def forget_resident(self):
         self.link.request("SPECIES RESET")
         self.profile = self.link.request("PROFILE")[1]
+
+    # ---------------------------------------------------------------- voltage
+    def note_activity(self, opening=False):
+        """Tells the ESP32 what the Pi is doing, so each dip has a cause."""
+        if not self.state.get("pi"):
+            self._marked = self._powered_at = None
+            return
+        if self.s.simulate:
+            self._powered_at = self._powered_at or self.state.get("time", 0)
+            if self.state.get("time", 0) - self._powered_at < SIM_BOOT_S:
+                return
+        if self._marked is None:
+            self.link.request("MARK ready")
+            self._marked = "idle"
+        if self._busy:
+            wanted = self._busy[-1]
+        else:
+            live = opening or any(cam.active for cam in self.cameras.values())
+            wanted = "live" if live else "idle"
+        if wanted != self._marked:
+            self.link.request(f"MARK {wanted}")
+            self._marked = wanted
+
+    @contextlib.contextmanager
+    def doing(self, activity: str):
+        self._busy.append(activity)
+        try:
+            self.note_activity()
+            yield
+        finally:
+            self._busy.remove(activity)
+            self.note_activity()
+
+    def _curve(self, which: str):
+        """Downloads a voltage curve (LIVE or LAST) in pages: (number, points)."""
+        points, start = [], 0
+        while True:
+            rows, final = self.link.request(f"TRACE {which} {start}")
+            points += rows
+            if final["next"] >= final["total"] or final["next"] <= start:
+                return final["seq"], points
+            start = final["next"]
+
+    def sync_power(self):
+        rows, final = self.link.request("POWER")
+        self.power_warn = final["warn_mv"]
+        self.storage.add_sessions(rows)
+        finished = [r["seq"] for r in rows if not r["open"]]
+        # the end of a session happens after the Pi halts: fetch it next time
+        if finished and finished[-1] != self._curve_seq:
+            seq, points = self._curve("LAST")
+            if points:
+                self.storage.set_curve(seq, points)
+            self._curve_seq = finished[-1]
+        if final["open"]:
+            seq, points = self._curve("LIVE")
+            if points:
+                self.storage.set_curve(seq, points)
 
     def update_ir(self):
         indoor = self.cameras["indoor"].active
@@ -163,7 +230,8 @@ class Service:
             try:
                 cam = self.cameras["indoor"]
                 if detector.update(cam.frame()) and time.monotonic() > quiet_until:
-                    self.gallery.clip(cam, "indoor")
+                    with self.doing("record"):
+                        self.gallery.clip(cam, "indoor")
                     quiet_until = time.monotonic() + MOTION_COOLDOWN_S
                     detector.reset()
             except Exception as e:      # a camera fault must not kill the service
@@ -175,11 +243,15 @@ class Service:
     def frame(self, which: str) -> bytes:
         if not self.session_active():
             raise PermissionError("camera is off")
-        return self.cameras[which].frame()
+        cam = self.cameras[which]
+        if not cam.active:
+            self.note_activity(opening=True)   # mark first: starting draws a peak
+        return cam.frame()
 
     def camera_on(self, minutes: int = 0):
         self.link.request(f"CAMERA ON {minutes}" if minutes else "CAMERA ON")
         self.state = self.link.status()
+        self.note_activity()
 
     def camera_off(self):
         self.link.request("CAMERA OFF")
@@ -192,7 +264,10 @@ class Service:
         if not self.session_active():
             raise PermissionError("camera is off")
         path = self.gallery.new_path("audio", "wav")
-        devices.record_audio(path, seconds, self.s.audio_device, self.s.simulate)
+        with self.doing("audio"):
+            devices.record_audio(path, seconds, self.s.audio_device, self.s.simulate)
+            if self.s.simulate:    # the invented recording takes simulated time too
+                self.link.request(f"ADVANCE {seconds}")
         self.gallery.prune()
         return path
 

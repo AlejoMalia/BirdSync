@@ -234,7 +234,40 @@
   "species_pied_flycatcher": "Pied flycatcher",
   "species_tree_sparrow": "Tree sparrow",
   "species_nuthatch": "Nuthatch",
-  "species_house_sparrow": "House sparrow"
+  "species_house_sparrow": "House sparrow",
+  "power_title": "Voltage before and during camera sessions",
+  "power_intro": "The Pi booting and Wi-Fi bursts pull the battery down for milliseconds. Each session records the resting voltage and every dip, so you can tell how long and how often to use the camera. Battery side only: the Pi's 5 V line is not measured.",
+  "power_none": "No sessions recorded yet: turn the camera on once.",
+  "power_session": "Curve of session",
+  "power_length": "Length",
+  "power_rest": "At rest",
+  "power_min": "Lowest",
+  "power_drop": "Drop",
+  "power_during": "While",
+  "power_peak": "Peak draw",
+  "power_gap": "Since previous",
+  "power_notes": "Notes",
+  "power_voltage": "Battery voltage",
+  "power_lowest": "Lowest reading",
+  "power_warning": "Warning level",
+  "power_current": "Battery draw",
+  "power_by_use": "Lowest voltage by activity",
+  "power_trend": "Resting and lowest voltage, session by session",
+  "act_rest": "at rest",
+  "act_boot": "booting",
+  "act_idle": "idle",
+  "act_live": "live view",
+  "act_record": "recording",
+  "act_audio": "sound",
+  "session_running": "running",
+  "flag_low": "below warning",
+  "flag_esp": "ESP32 restarted",
+  "flag_pi": "Pi or its service restarted",
+  "flag_brownout": "brown-out restart",
+  "cfg_power_trace": "Record voltage in each session",
+  "help_power_trace": "Only while the Pi is on.",
+  "cfg_sag_mv": "Voltage warning (mV)",
+  "help_sag_mv": "Battery side, under load. Tune it with your readings."
  },
  "ble": {
   "title": "BirdSync Bluetooth control",
@@ -254,7 +287,8 @@
   "wifi_note": "The house keeps them only until the Raspberry Pi reads them: turn the camera on afterwards.",
   "activity": "Activity",
   "alerts": "Alerts",
-  "profile": "Resident"
+  "profile": "Resident",
+  "power": "Voltage"
  },
  "pdf": {
   "title": "BirdSync — Assembly guide",
@@ -368,13 +402,10 @@
   },
   "power_intro": "Each battery bank has its own charger, fuse and current monitor. Only the solar input is switched between chargers, and ideal diodes stop current flowing from one bank into the other.",
   "power_list": [
-   "Set both chargers to 3.65 V (LiFePO4 jumper) and measure before connecting a cell.",
-   "Wire each 10 kΩ NTC to its charger and fit the probe against its cell; fit one DS18B20 probe per cell.",
-   "Per bank: cell with protection → 3 A fuse → INA228 shunt → charger BAT and ideal diode input.",
-   "The LM66100 enable pin compares with its input voltage: use the transistor stage and verify that it really disconnects.",
-   "Auxiliary USB-C joins the solar input through its own blocking diode; never connect USB and panel directly together.",
-   "Put 1 kΩ in series on both serial lines between ESP32 and Pi.",
-   "Full procedure and bench test order: hardware/power_circuit.md."
+   "Booting the Pi and Wi-Fi bursts draw current in short peaks that can reset the house even when the battery looks fine at rest.",
+   "Just before powering the Pi the ESP32 reads the battery for one second; then it samples about every 4 ms until the Pi is off, noting what the Pi is doing (booting, live view, recording, sound).",
+   "In the panel, History shows the curve, the lowest voltage by activity and the trend across sessions. A large drop that shrinks with longer pauses suggests spacing or shortening sessions.",
+   "It measures the battery side only. Check the Pi's 5 V line with an oscilloscope on the first prototype."
   ],
   "pins_esp": "ESP32 pins",
   "pins_pi": "Raspberry Pi pins (BCM numbering)",
@@ -578,6 +609,7 @@
    "Hose test: no water in the electronics bay.",
    "Sunny day: nest temperature stays below 35 °C with shutters open.",
    "Scale activity, alerts, learned species and breeding phase agree with what you see on camera.",
+   "Oscilloscope on the Pi's 5 V line during boot and live view: no dip below 4.75 V; compare with the battery curve in the panel.",
    "One week outdoors before the breeding season."
   ],
   "s_smart": "Smart behaviour: activity, alerts and species",
@@ -660,7 +692,8 @@
    "Incubation (days)",
    "In the nest (days)"
   ],
-  "smart_species_note": "Reference values, partly checked against BTO BirdFacts and partly approximate (see hardware/species.md). Alerts are shown in the panel and over Bluetooth; there are no push notifications."
+  "smart_species_note": "Reference values, partly checked against BTO BirdFacts and partly approximate (see hardware/species.md). Alerts are shown in the panel and over Bluetooth; there are no push notifications.",
+  "power_title": "Voltage during camera sessions"
  },
  "parts": {
   "base_lid": "Base lid",

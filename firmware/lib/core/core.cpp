@@ -1,5 +1,6 @@
 #include "core.h"
 #include "smart.h"
+#include "trace.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -93,6 +94,8 @@ bool Config::set(const std::string &k, const std::string &v) {
   else if (k == "hemisphere") { ok = v == "north" || v == "south"; c.south = v == "south"; }
   else if (k == "adapt") { ok = to_int(v, 0, 1, b); c.adapt = b; }
   else if (k == "id_photos") ok = to_int(v, 0, 6, c.id_photos);
+  else if (k == "power_trace") { ok = to_int(v, 0, 1, b); c.power_trace = b; }
+  else if (k == "sag_mv") ok = to_int(v, 2500, 3200, c.sag_mv);
   if (!ok || !(c.saving_pct < c.normal_pct && c.normal_pct < c.full_pct)) return false;
   *this = c;
   return true;
@@ -118,7 +121,8 @@ std::string Config::dump() const {
     << " nest_alert_c=" << nest_alert_c << " tz_min=" << tz_min << " activity=" << activity
     << " bird_min_g=" << bird_min_g << " species=" << species_code(species)
     << " hole_mm=" << hole_mm << " hemisphere=" << (south ? "south" : "north")
-    << " adapt=" << adapt << " id_photos=" << id_photos;
+    << " adapt=" << adapt << " id_photos=" << id_photos << " power_trace=" << power_trace
+    << " sag_mv=" << sag_mv;
   return o.str();
 }
 
@@ -423,6 +427,47 @@ std::string Protocol::alerts() const {
   return out + "OK active=" + smart_.active_list() + " count=" + std::to_string(count);
 }
 
+// Finished sessions, oldest first, and the running one when there is one.
+std::string Protocol::power() const {
+  auto row = [](const PowerSession &s, bool open) {
+    char buf[320];
+    std::snprintf(
+        buf, sizeof buf,
+        "D seq=%u start=%u seconds=%u rest_mv=%u min_mv=%u end_mv=%u peak_ma=%u low_ms=%u "
+        "bank=%s soc=%u flags=%u min_at=%s boot_mv=%u idle_mv=%u live_mv=%u record_mv=%u "
+        "audio_mv=%u open=%d\n",
+        static_cast<unsigned>(s.seq), static_cast<unsigned>(s.start), s.seconds, s.rest_mv,
+        s.min_mv, s.end_mv, s.peak_ma, static_cast<unsigned>(s.low_ms), s.bank ? "B" : "A", s.soc,
+        s.flags, name(static_cast<Activity>(s.min_activity)), s.by_activity_mv[1],
+        s.by_activity_mv[2], s.by_activity_mv[3], s.by_activity_mv[4], s.by_activity_mv[5], open);
+    return std::string(buf);
+  };
+  std::string out;
+  for (int i = 0; i < trace_.logged(); i++) out += row(trace_.logged_at(i), false);
+  if (trace_.open()) out += row(trace_.state().current, true);
+  return out + "OK count=" + std::to_string(trace_.logged() + trace_.open()) +
+         " open=" + std::to_string(trace_.open()) + " warn_mv=" + std::to_string(ctl_.cfg.sag_mv);
+}
+
+// The curve of the running session, or of the last finished one, in pages.
+std::string Protocol::curve(bool last, int from) const {
+  const PowerCurve &c = last ? trace_.state().last : trace_.state().live;
+  std::string out;
+  int i = from, sent = 0;
+  for (; i < c.used && sent < 60; i++) {
+    const PowerBin &b = c.bins[i];
+    if (!b.min_mv) continue;
+    char buf[96];
+    std::snprintf(buf, sizeof buf, "D ms=%u mv=%u ma=%u act=%s\n",
+                  static_cast<unsigned>(i * c.bin_ms), b.min_mv, b.max_ma,
+                  name(static_cast<Activity>(b.activity)));
+    out += buf;
+    sent++;
+  }
+  return out + "OK seq=" + std::to_string(c.seq) + " bin_ms=" + std::to_string(c.bin_ms) +
+         " next=" + std::to_string(i) + " total=" + std::to_string(c.used);
+}
+
 static bool is_base64(const std::string &s, size_t max) {
   if (s.empty() || s.size() > max) return false;
   return std::all_of(s.begin(), s.end(), [](unsigned char c) {
@@ -488,6 +533,17 @@ std::string Protocol::handle(const std::string &line, uint32_t now) {
     return r;
   }
   if (cmd == "ACTIVITY") return activity();
+  if (cmd == "POWER") return power();
+  if (cmd == "TRACE") {  // TRACE LIVE|LAST [from]
+    int from = 0;
+    if ((a != "LIVE" && a != "LAST") || (!b.empty() && !to_int(b, 0, PowerCurve::BINS, from)))
+      return "ERR syntax";
+    return curve(a == "LAST", from);
+  }
+  if (cmd == "MARK") {  // sent by the Pi when what it does changes
+    if (!b.empty() || !trace_.mark(a)) return "ERR invalid";
+    return "OK";
+  }
   if (cmd == "PROFILE") return profile();
   if (cmd == "ALERTS") return alerts();
   if (cmd == "VOTE") {  // sent by the Pi after looking at a picture

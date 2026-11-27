@@ -234,7 +234,40 @@
   "species_pied_flycatcher": "Papamoscas cerrojillo",
   "species_tree_sparrow": "Gorrión molinero",
   "species_nuthatch": "Trepador azul",
-  "species_house_sparrow": "Gorrión común"
+  "species_house_sparrow": "Gorrión común",
+  "power_title": "Voltaje antes y durante las sesiones de cámara",
+  "power_intro": "El arranque de la Pi y las ráfagas de wifi hunden la batería durante milisegundos. Cada sesión guarda el voltaje en reposo y cada caída, para saber cuánto y cada cuánto usar la cámara. Solo se mide la batería: la línea de 5 V de la Pi no.",
+  "power_none": "Aún no hay sesiones: enciende la cámara una vez.",
+  "power_session": "Curva de la sesión",
+  "power_length": "Duración",
+  "power_rest": "En reposo",
+  "power_min": "Mínimo",
+  "power_drop": "Caída",
+  "power_during": "Durante",
+  "power_peak": "Pico de consumo",
+  "power_gap": "Desde la anterior",
+  "power_notes": "Notas",
+  "power_voltage": "Voltaje de batería",
+  "power_lowest": "Lectura mínima",
+  "power_warning": "Nivel de aviso",
+  "power_current": "Consumo de la batería",
+  "power_by_use": "Voltaje mínimo por actividad",
+  "power_trend": "Voltaje en reposo y mínimo, sesión a sesión",
+  "act_rest": "reposo",
+  "act_boot": "arranque",
+  "act_idle": "en espera",
+  "act_live": "directo",
+  "act_record": "grabación",
+  "act_audio": "sonido",
+  "session_running": "en curso",
+  "flag_low": "bajo el aviso",
+  "flag_esp": "el ESP32 se reinició",
+  "flag_pi": "la Pi o su servicio se reiniciaron",
+  "flag_brownout": "reinicio por bajada de tensión",
+  "cfg_power_trace": "Registrar voltaje en cada sesión",
+  "help_power_trace": "Solo con la Pi encendida.",
+  "cfg_sag_mv": "Aviso de voltaje (mV)",
+  "help_sag_mv": "En la batería, bajo carga. Ajústalo con tus lecturas."
  },
  "ble": {
   "title": "Control Bluetooth de BirdSync",
@@ -254,7 +287,8 @@
   "wifi_note": "La casa los guarda solo hasta que la Raspberry Pi los lee: enciende la cámara después.",
   "activity": "Actividad",
   "alerts": "Avisos",
-  "profile": "Inquilino"
+  "profile": "Inquilino",
+  "power": "Voltaje"
  },
  "pdf": {
   "title": "BirdSync — Guía de montaje",
@@ -368,13 +402,10 @@
   },
   "power_intro": "Cada banco de batería tiene su cargador, fusible y monitor de corriente. Solo la entrada solar se conmuta entre cargadores, y los diodos ideales impiden que la corriente pase de un banco al otro.",
   "power_list": [
-   "Ajusta ambos cargadores a 3,65 V (puente LiFePO4) y mídelo antes de conectar una celda.",
-   "Conecta cada NTC de 10 kΩ a su cargador y pega la sonda a su celda; coloca una sonda DS18B20 por celda.",
-   "Por banco: celda con protección → fusible 3 A → shunt INA228 → BAT del cargador y entrada del diodo ideal.",
-   "El pin de activación del LM66100 compara con su tensión de entrada: usa la etapa con transistor y verifica que desconecta de verdad.",
-   "El USB-C auxiliar se une a la entrada solar con su propio diodo de bloqueo; nunca unas USB y panel directamente.",
-   "Pon 1 kΩ en serie en las dos líneas serie entre ESP32 y Pi.",
-   "Procedimiento completo y orden de pruebas: hardware/power_circuit.es.md."
+   "El arranque de la Pi y las ráfagas de wifi piden corriente en picos cortos que pueden reiniciar la casa aunque la batería parezca bien en reposo.",
+   "Justo antes de encender la Pi, el ESP32 lee la batería durante un segundo; después muestrea cada 4 ms aproximadamente hasta que la Pi se apaga, anotando qué hace (arranque, directo, grabación, sonido).",
+   "En el panel, Historial muestra la curva, el voltaje mínimo por actividad y la tendencia entre sesiones. Si una caída grande se reduce con pausas largas, conviene espaciar o acortar las sesiones.",
+   "Solo mide el lado de la batería. En el primer prototipo, revisa la línea de 5 V de la Pi con un osciloscopio."
   ],
   "pins_esp": "Pines del ESP32",
   "pins_pi": "Pines de la Raspberry Pi (numeración BCM)",
@@ -578,6 +609,7 @@
    "Prueba de manguera: sin agua en la bahía de electrónica.",
    "Día soleado: el nido no pasa de 35 °C con las correderas abiertas.",
    "La actividad de la báscula, los avisos, la especie y la fase aprendidas coinciden con lo que ves por cámara.",
+   "Osciloscopio en la línea de 5 V de la Pi durante el arranque y el directo: sin caídas por debajo de 4,75 V; compáralo con la curva de batería del panel.",
    "Una semana en exterior antes de la época de cría."
   ],
   "s_smart": "Comportamiento inteligente: actividad, avisos y especie",
@@ -660,7 +692,8 @@
    "Incubación (días)",
    "En el nido (días)"
   ],
-  "smart_species_note": "Valores de referencia, en parte contrastados con BTO BirdFacts y en parte aproximados (ver hardware/species.es.md). Los avisos se ven en el panel y por Bluetooth; no hay notificaciones push."
+  "smart_species_note": "Valores de referencia, en parte contrastados con BTO BirdFacts y en parte aproximados (ver hardware/species.es.md). Los avisos se ven en el panel y por Bluetooth; no hay notificaciones push.",
+  "power_title": "Voltaje durante las sesiones de cámara"
  },
  "parts": {
   "base_lid": "Tapa inferior",
