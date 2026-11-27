@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230.0mm" height="545.2mm" viewBox="0 0 230.0 545.2" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Back — pine board, thickness 15 mm, qty 1</text>
+<text x="8" y="17" font-size="3.6">Scale 1:1 — print at 100 %, check the 100 mm bar</text>
+<text x="8" y="23" font-size="3.6" fill="#a33">Top edge: 25° bevel following the roof</text>
+<path d="M47.20,507.22 L182.80,507.22 L182.80,52.00 L47.20,52.00 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<path d="M102.00,437.72 L128.00,437.72 L128.00,426.72 L102.00,426.72 Z" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M102.00,165.22 L128.00,165.22 L128.00,157.22 L102.00,157.22 Z" fill="white" stroke="black" stroke-width="0.3"/>
+<text x="117.50" y="429.72" font-size="2.6" fill="#333">26×11 (67.8, 75.0)</text>
+<text x="117.50" y="158.72" font-size="2.6" fill="#333">26×8 (67.8, 346.0)</text>
+<path d="M47.2,515.2205481904678H182.8M47.2,513.2205481904678v4M182.8,513.2205481904678v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="115.0" y="520.2205481904678" font-size="4" text-anchor="middle" fill="#1565c0">135.6</text>
+<path d="M39.2,507.22054819046775V52.0M37.2,507.22054819046775h4M37.2,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(34.2,279.6102740952339) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">455.2</text>
+<path d="M8,537.2205481904678h100M8,535.2205481904678v4M108,535.2205481904678v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="538.7205481904678" font-size="4">100 mm</text></svg>

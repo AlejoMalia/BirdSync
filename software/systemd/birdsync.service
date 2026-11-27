@@ -1,0 +1,13 @@
+[Unit]
+Description=BirdSync nest box service
+After=network.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@REPO@/software
+ExecStart=/usr/bin/python3 -m birdsync --config "@REPO@/config.toml"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

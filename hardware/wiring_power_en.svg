@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="470" viewBox="0 0 950 470" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="30" font-size="20" font-weight="bold">Power wiring</text>
+<rect x="20" y="200" width="110" height="60" rx="6" fill="#dfe8f7" stroke="#234" stroke-width="1.2"/>
+<text x="75.0" y="226.0" font-size="12" text-anchor="middle">Solar panel 6 V</text>
+<text x="75.0" y="242.0" font-size="12" text-anchor="middle">INA219</text>
+<rect x="170" y="200" width="110" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="225.0" y="234.0" font-size="12" text-anchor="middle">Solar switches</text>
+<rect x="320" y="80" width="110" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="375.0" y="106.0" font-size="12" text-anchor="middle">Charger A</text>
+<text x="375.0" y="122.0" font-size="12" text-anchor="middle">bq25185</text>
+<rect x="465" y="80" width="110" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="520.0" y="114.0" font-size="12" text-anchor="middle">INA228 + fuse</text>
+<rect x="465" y="155" width="110" height="50" rx="6" fill="#fdf0d5" stroke="#234" stroke-width="1.2"/>
+<text x="520.0" y="176.0" font-size="12" text-anchor="middle">Bank A</text>
+<text x="520.0" y="192.0" font-size="12" text-anchor="middle">LiFePO4</text>
+<rect x="610" y="80" width="100" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="660.0" y="106.0" font-size="12" text-anchor="middle">Ideal diode</text>
+<text x="660.0" y="122.0" font-size="12" text-anchor="middle">A</text>
+<path d="M280,230 L300,230 L300,110 L320,110" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M430,110 L465,110" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M520,140 L520,155" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M575,110 L610,110" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M710,110 L735,110 L735,230" fill="none" stroke="#c0392b" stroke-width="2"/>
+<rect x="320" y="320" width="110" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="375.0" y="346.0" font-size="12" text-anchor="middle">Charger B</text>
+<text x="375.0" y="362.0" font-size="12" text-anchor="middle">bq25185</text>
+<rect x="465" y="320" width="110" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="520.0" y="354.0" font-size="12" text-anchor="middle">INA228 + fuse</text>
+<rect x="465" y="245" width="110" height="50" rx="6" fill="#fdf0d5" stroke="#234" stroke-width="1.2"/>
+<text x="520.0" y="266.0" font-size="12" text-anchor="middle">Bank B</text>
+<text x="520.0" y="282.0" font-size="12" text-anchor="middle">LiFePO4</text>
+<rect x="610" y="320" width="100" height="60" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="660.0" y="346.0" font-size="12" text-anchor="middle">Ideal diode</text>
+<text x="660.0" y="362.0" font-size="12" text-anchor="middle">B</text>
+<path d="M280,230 L300,230 L300,350 L320,350" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M430,350 L465,350" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M520,320 L520,295" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M575,350 L610,350" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M710,350 L735,350 L735,230" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M130,230 L170,230" fill="none" stroke="#c0392b" stroke-width="2"/>
+<rect x="605" y="205" width="110" height="50" rx="6" fill="#fbe3e3" stroke="#234" stroke-width="1.2"/>
+<text x="660.0" y="226.0" font-size="12" text-anchor="middle">Battery bus</text>
+<text x="660.0" y="242.0" font-size="12" text-anchor="middle">2.8–3.65 V</text>
+<path d="M735,230 L715,230" fill="none" stroke="#c0392b" stroke-width="2"/>
+<rect x="760" y="120" width="125" height="55" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="822.5" y="151.5" font-size="12" text-anchor="middle">3.3 V buck-boost</text>
+<rect x="760" y="200" width="125" height="55" rx="6" fill="#e8e0f5" stroke="#234" stroke-width="1.2"/>
+<text x="822.5" y="231.5" font-size="12" text-anchor="middle">ESP32 + sensors</text>
+<rect x="760" y="290" width="125" height="55" rx="6" fill="#eef3ee" stroke="#234" stroke-width="1.2"/>
+<text x="822.5" y="321.5" font-size="12" text-anchor="middle">5 V boost (enable)</text>
+<rect x="760" y="370" width="125" height="55" rx="6" fill="#e8e0f5" stroke="#234" stroke-width="1.2"/>
+<text x="822.5" y="401.5" font-size="12" text-anchor="middle">Pi Zero 2 W + cameras</text>
+<path d="M735,230 L745,230 L745,147 L760,147" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M822,175 L822,200" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M745,230 L745,317 L760,317" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M822,345 L822,370" fill="none" stroke="#c0392b" stroke-width="2"/>
+<path d="M885,228 L895,228 L895,317 L885,317" fill="none" stroke="#2c6fbb" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="891" y="223" font-size="10" fill="#2c6fbb">control</text>
+<rect x="140" y="360" width="160" height="45" rx="6" fill="#dfe8f7" stroke="#234" stroke-width="1.2"/>
+<text x="220.0" y="386.5" font-size="12" text-anchor="middle">USB-C auxiliary input</text>
+<path d="M225,360 L225,260" fill="none" stroke="#c0392b" stroke-width="2"/>
+</svg>

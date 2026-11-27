@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230.0mm" height="215.5mm" viewBox="0 0 230.0 215.5" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Panel frontal inferior — tablero de pino, grosor 15 mm, cant. 1</text>
+<text x="8" y="17" font-size="3.6">Escala 1:1 — imprime al 100 % y comprueba la barra de 100 mm</text>
+<path d="M47.20,177.50 L182.80,177.50 L182.80,52.00 L47.20,52.00 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<path d="M47.2,185.5H182.8M47.2,183.5v4M182.8,183.5v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="115.0" y="190.5" font-size="4" text-anchor="middle" fill="#1565c0">135.6</text>
+<path d="M39.2,177.5V52.0M37.2,177.5h4M37.2,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(34.2,114.75) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">125.5</text>
+<path d="M8,207.5h100M8,205.5v4M108,205.5v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="209.0" font-size="4">100 mm</text></svg>

@@ -1,0 +1,220 @@
+# BirdSync
+
+<p align="center"><img src="docs/images/banner.jpg" alt="BirdSync — Intelligent Nest Monitoring" width="100%"></p>
+
+<p align="center"><a href="README.es.md">Español</a></p>
+
+**A solar-powered smart nest box for small birds: two cameras, sensors, a weighing nest, Wi-Fi and Bluetooth — and it saves energy by default.**
+
+[360°](#360-view) · [Features](#features) · [Architecture](#architecture) · [Energy](#energy) · [Panel](#web-panel) · [Build it](#build-it) · [Try it](#try-it-without-hardware) · [Status](#project-status)
+
+> **Design version 0.1.** The model, drawings, control logic and web panel are checked on a computer and the ESP32 firmware compiles. Nothing has been printed, wired or tested outdoors.
+
+## 360 view
+
+<p align="center"><img src="docs/images/turntable.gif" alt="Assembled, all the way round" width="520"><br><sub>Assembled, all the way round</sub></p>
+
+<p align="center"><img src="docs/images/explode_360.gif" alt="Every piece leaves at the same time, spread around the centre, and comes back" width="720"><br><sub>Every piece leaves at the same time, spread around the centre, and comes back</sub></p>
+
+<details open>
+<summary><b>Eight fixed angles</b></summary>
+<p align="center"><img src="docs/images/angles.jpg" alt="Eight fixed angles" width="100%"></p>
+</details>
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/exploded.jpg" alt="360 view" width="100%"></td>
+<td align="center" width="33%"><img src="output/renders/section.png" alt="Cut-away" width="100%"><br><sub>Cut-away</sub></td>
+<td align="center" width="33%"><img src="output/renders/door_open.png" alt="Door open for cleaning" width="100%"><br><sub>Door open for cleaning</sub></td>
+</tr>
+</table>
+
+## Features
+
+<table>
+<tr>
+<td width="33%" valign="top"><b>🔋 Saving by default</b><br>Out of the box only the sensors run, every 10 minutes. Cameras, infrared, sound and counter start off.</td>
+<td width="33%" valign="top"><b>📷 Two cameras</b><br>Night-capable wide camera looking down on the nest, plus a small camera watching the entrance.</td>
+<td width="33%" valign="top"><b>⚖️ Weighing nest</b><br>The nest tray rests on a load cell.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><b>🌡️ Sensors</b><br>Nest and outdoor temperature and humidity, pressure, light, optional in/out counter.</td>
+<td width="33%" valign="top"><b>☀️ Solar roof</b><br>6 W panel; the head turns in 90° steps so the panel faces south whatever way the entrance looks.</td>
+<td width="33%" valign="top"><b>🪫 Two battery banks</b><br>One works, one rests and is charged first. They are never connected to each other.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><b>📶 Bluetooth + Wi-Fi</b><br>Wake the camera from your phone over Bluetooth; watch it in a web panel over Wi-Fi.</td>
+<td width="33%" valign="top"><b>🛠️ Printable or wooden</b><br>24 STL parts for a 220 × 220 × 250 mm printer, or 1:1 plans in 15 mm pine.</td>
+<td width="33%" valign="top"><b>🌍 English and Spanish</b><br>Guide, plans, panel and Bluetooth page.</td>
+</tr>
+</table>
+
+## Architecture
+
+Two controllers share the work: a low-power one that never stops watching, and a powerful one that sleeps until it is needed.
+
+```mermaid
+flowchart LR
+    SUN["6 W solar panel"] --> BAT["Two LiFePO4 banks"]
+    SENS["Sensors · scale · clock"] --> ESP["ESP32 — always on watch"]
+    ESP -- "routes solar and load" --> BAT
+    PHONE["Phone"] <-- "Bluetooth" --> ESP
+    ESP -- "power on demand" --> PI["Raspberry Pi Zero 2 W — off by default"]
+    ESP <-- "serial data" --> PI
+    PI --> CAM["Cameras · microphone · IR light"]
+    PI -- "Wi-Fi" --> WEB["Web panel"]
+```
+
+### From the ground up
+
+| Layer | What is inside |
+|---|---|
+| Solar roof and head | 6 W panel, rotatable attic |
+| Camera ceiling | Wide NoIR camera, 940 nm LEDs, microphone |
+| Nest chamber | Plywood liner, hinged door, 28/32/35 mm rings |
+| Scale | Removable tray on a load cell |
+| Thermal gap | Air space with summer/winter shutters |
+| Electronics bay | Removable sled: Pi, ESP32, batteries, chargers |
+
+## Energy
+
+| Level | Charge | What happens |
+|---|---|---|
+| Full | above 70 % | Everything you set up |
+| Normal | 40–70 % | Camera on demand; fixed mode limited to 4 h a day |
+| Saving | 20–40 % | Manual camera only, 3 minutes; sensors every 15 min or more |
+| Survival | below 20 % | Sensors every 30 min; the reserve is untouchable |
+
+**Camera modes:** on demand (default) · scheduled · fixed.
+
+### Estimated autonomy
+
+Planning figures, not measurements: 38.4 Wh of battery, about 11.7 Wh of winter harvest a day.
+
+| Use | Wh/day | Days with no sun | Sustained by winter sun |
+|---|---:|---:|:--:|
+| Sensors only | 0.65 | 48 | ✅ |
+| **Default** (+10 min of camera) | **1.08** | **28** | ✅ |
+| Camera 1 h a day | 3.10 | 10 | ✅ |
+| Camera fixed 4 h | 10.13 | 3 | ⚠️ barely |
+| Camera fixed 24 h | 57.40 | 0.5 | ❌ |
+
+Details: [hardware/energy.md](hardware/energy.md)
+
+## Web panel
+
+Live view, history charts, gallery, batteries and an autonomy preview before you change a setting. Screens from the simulator.
+
+<table>
+<tr>
+<td valign="top" width="68%"><img src="docs/images/panel_en.jpg" alt="Web panel" width="100%"></td>
+<td valign="top" width="32%"><img src="docs/images/panel_es.jpg" alt="Web panel" width="100%"></td>
+</tr>
+</table>
+
+## Build it
+
+| You want | Go to |
+|---|---|
+| 📘 Assembly guide, 24 pages | [English PDF](docs/en/BirdSync_assembly_guide.pdf) · [PDF en español](docs/es/BirdSync_guia_de_montaje.pdf) |
+| 🧊 Blender scene | [birdsync.blend](output/blend/birdsync.blend) |
+| 🖨️ Parts to print | [output/stl/](output/stl) |
+| 🪵 Wooden version and plywood liner | [plans/output/](plans/output): SVG 1:1, DXF, cut list |
+| 🛒 Shopping list | [hardware/bom.csv](hardware/bom.csv) |
+| 🔌 Pinout and wiring | [pinout](hardware/pinout.md) · [power circuit](hardware/power_circuit.md) |
+| 📡 Bluetooth control page | [control.html](software/ble/control.html) |
+
+| Specification | Value |
+|---|---|
+| Body | 150 × 150 mm, about 43 cm tall with roof |
+| Inside the nest | 135.6 × 135.6 mm with liner |
+| Entrance | 28, 32 or 35 mm, centre 128 mm above the nest floor |
+| Print material | ASA or PETG, about 1.7 kg if solid |
+
+Recommended: 0.4 mm nozzle, 0.2 mm layers, 4 walls, 20–30 % gyroid. Not PLA.
+
+### Assembly at a glance
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="output/renders/step_01_sled.png" alt="Electronics sled" width="100%"><br><sub><b>1.</b> Electronics sled</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_02_deck.png" alt="Upper deck" width="100%"><br><sub><b>2.</b> Upper deck</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_03_bay.png" alt="Electronics bay" width="100%"><br><sub><b>3.</b> Electronics bay</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_04_thermal.png" alt="Thermal module" width="100%"><br><sub><b>4.</b> Thermal module</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="output/renders/step_05_scale.png" alt="Scale and tray" width="100%"><br><sub><b>5.</b> Scale and tray</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_06_nest.png" alt="Nest chamber" width="100%"><br><sub><b>6.</b> Nest chamber</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_07_door.png" alt="Door and entrance" width="100%"><br><sub><b>7.</b> Door and entrance</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_08_outdoor_camera.png" alt="Outdoor camera" width="100%"><br><sub><b>8.</b> Outdoor camera</sub></td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="output/renders/step_09_ceiling.png" alt="Camera ceiling" width="100%"><br><sub><b>9.</b> Camera ceiling</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_10_roof.png" alt="Head and solar roof" width="100%"><br><sub><b>10.</b> Head and solar roof</sub></td>
+<td align="center" width="25%"><img src="output/renders/step_11_mounting.png" alt="Back channel and brackets" width="100%"><br><sub><b>11.</b> Back channel and brackets</sub></td>
+<td></td>
+</tr>
+</table>
+
+## Try it without hardware
+
+Needs [uv](https://docs.astral.sh/uv/) and a C++ compiler. The simulator runs the **same control logic** as the ESP32.
+
+```bash
+make demo
+```
+
+Open <http://127.0.0.1:8080>. The password is written to `software/data/first-password.txt`.
+
+### Firmware
+
+Needs [PlatformIO](https://platformio.org/). Compiled size: 68.9 % of flash, 8.3 % of RAM.
+
+```bash
+make firmware
+```
+
+### Rebuild everything
+
+Needs Blender 5.2, `uv` and a C++ compiler. Every dimension lives in [design/params.py](design/params.py) and every text in [i18n/](i18n).
+
+```bash
+make all
+```
+
+The pictures and animations of this page:
+
+```bash
+make media
+```
+
+```text
+design/      dimensions (single source)
+blender/     parametric model, checks, animations
+output/      .blend, STL, renders
+plans/       wooden version and liner
+hardware/    parts, pins, wiring, energy
+firmware/    ESP32 (control logic testable on a computer)
+software/    Raspberry Pi service, web panel, Bluetooth page
+docs/        PDF guides (en, es)
+i18n/        English and Spanish texts
+```
+
+## Project status
+
+| Area | State |
+|---|---|
+| 3D model: watertight, fits the bed, checked pairs and door swing free of collisions | ✅ checked in software |
+| Control logic (84 checks) and Pi software (11 tests) | ✅ passing |
+| Web panel in simulation | ✅ tried in a browser |
+| ESP32 firmware | ✅ compiles · ⬜ untested on the board |
+| Real component sizes | ⬜ several unverified |
+| Battery switching circuit | ⬜ design only — bench test first |
+| Printing, sealing, heat, Bluetooth, cameras, power draw | ⬜ needs a prototype |
+
+## Birds and safety
+
+- Install or modify the box only outside the breeding season, and never open an occupied nest.
+- Untreated wood inside, no fumes, no perch under the entrance; keep it out of afternoon sun.
+- LiFePO4 cells with protection and fuses; never charge below 0 °C.
+- Point the outdoor camera only at your own property. Keep the web panel on your home network.

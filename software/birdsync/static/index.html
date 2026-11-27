@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdSync</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>BirdSync</strong>
+  <span id="badge" class="badge" hidden></span>
+  <nav id="tabs" hidden>
+    <button data-tab="home" data-i18n="tab_home"></button>
+    <button data-tab="history" data-i18n="tab_history"></button>
+    <button data-tab="gallery" data-i18n="tab_gallery"></button>
+    <button data-tab="settings" data-i18n="tab_settings"></button>
+  </nav>
+  <select id="lang" aria-label="Language">
+    <option value="en">EN</option>
+    <option value="es">ES</option>
+  </select>
+</header>
+
+<main>
+<form id="login" class="card narrow" hidden>
+  <label><span data-i18n="password"></span>
+    <input type="password" id="password" autocomplete="current-password" required></label>
+  <button type="submit" class="primary" data-i18n="sign_in"></button>
+</form>
+
+<p id="notice" class="notice" role="status" hidden></p>
+
+<section id="home" hidden>
+  <div id="tiles" class="tiles"></div>
+  <div class="card">
+    <div class="row">
+      <h2 data-i18n="cameras"></h2>
+      <span id="camState" class="muted"></span>
+    </div>
+    <div class="row">
+      <button id="camOn" class="primary" data-i18n="camera_on"></button>
+      <button id="camMore" data-i18n="camera_more" hidden></button>
+      <button id="camOff" data-i18n="camera_off" hidden></button>
+    </div>
+    <div id="live" hidden>
+      <div class="row" role="group">
+        <button class="source" data-source="indoor" data-i18n="indoor"></button>
+        <button class="source" data-source="outdoor" data-i18n="outdoor"></button>
+      </div>
+      <img id="stream" alt="">
+      <div class="row">
+        <button id="snap" data-i18n="snapshot"></button>
+        <button id="audio" data-i18n="record_audio"></button>
+        <label class="inline"><input type="checkbox" id="motion"><span data-i18n="motion"></span></label>
+        <label class="inline"><span data-i18n="ir_light"></span>
+          <select id="ir">
+            <option value="auto" data-i18n="auto"></option>
+            <option value="on" data-i18n="on"></option>
+            <option value="off" data-i18n="off"></option>
+          </select></label>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="batteries"></h2>
+    <div id="banks"></div>
+  </div>
+</section>
+
+<section id="history" hidden>
+  <div class="row">
+    <button class="range" data-hours="24" data-i18n="h24"></button>
+    <button class="range" data-hours="72" data-i18n="d3"></button>
+    <button class="range" data-hours="168" data-i18n="d7"></button>
+    <a href="api/export.csv" data-i18n="export_csv"></a>
+  </div>
+  <div id="charts"></div>
+</section>
+
+<section id="gallery" hidden>
+  <div id="media" class="media"></div>
+</section>
+
+<section id="settings" hidden>
+  <form id="config">
+    <div class="card">
+      <h2 data-i18n="energy_settings"></h2>
+      <div id="fields" class="fields"></div>
+    </div>
+    <div class="card" id="estimate" aria-live="polite"></div>
+    <div class="row">
+      <button type="submit" class="primary" data-i18n="save"></button>
+      <button type="button" id="tare" data-i18n="tare"></button>
+    </div>
+  </form>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

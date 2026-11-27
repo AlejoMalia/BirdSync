@@ -1,0 +1,526 @@
+{
+ "plans": {
+  "title": "BirdSync versión en madera",
+  "scale": "Escala 1:1 — imprime al 100 % y comprueba la barra de 100 mm",
+  "bar": "100 mm",
+  "thick": "grosor {t} mm",
+  "qty": "cant. {n}",
+  "cutlist": "Lista de corte",
+  "piece": "Pieza",
+  "width": "Ancho (mm)",
+  "height": "Alto (mm)",
+  "material": "Material",
+  "count": "Cant.",
+  "notes": "Notas",
+  "pine": "tablero de pino",
+  "ply": "contrachapado sin tratar",
+  "side_left": "Lateral izquierdo",
+  "side_right": "Lateral derecho",
+  "back": "Trasera",
+  "front_band": "Banda frontal fija",
+  "front_low": "Panel frontal inferior",
+  "door": "Puerta abatible",
+  "base": "Base desmontable",
+  "divider": "Separador térmico",
+  "spacer": "Separador de cámara de aire",
+  "deck": "Plataforma de la báscula",
+  "ceiling": "Techo de cámara",
+  "roof": "Tejado",
+  "liner_side": "Forro: lateral",
+  "liner_back": "Forro: trasera",
+  "liner_door": "Forro: puerta",
+  "n_slope": "Borde superior inclinado: cortar a 25°",
+  "n_bevel": "Borde superior: bisel de 25° siguiendo el tejado",
+  "n_door": "Redondea el borde superior delantero (radio 15 mm). Se bloquea con un tornillo desde el lateral derecho",
+  "n_deck": "Agujeros de la célula de carga: avellanar por debajo",
+  "n_ceiling": "Cámara, 4 LED IR, micrófono y muesca para cables",
+  "n_base": "Atornillada por debajo; sujeta la bandeja de electrónica",
+  "n_roof": "Haz un goterón bajo el borde delantero; pega el panel con silicona de exterior",
+  "n_liner": "Solo versión impresa. Marca líneas para trepar bajo la entrada",
+  "n_spacer": "Dos listones, delante y detrás"
+ },
+ "web": {
+  "tab_home": "Ahora",
+  "tab_history": "Historial",
+  "tab_gallery": "Galería",
+  "tab_settings": "Energía y ajustes",
+  "password": "Contraseña",
+  "sign_in": "Entrar",
+  "simulation": "Simulación",
+  "cameras": "Cámaras",
+  "camera_on": "Encender cámara",
+  "camera_more": "10 minutos más",
+  "camera_off": "Apagar ahora",
+  "camera_idle": "Apagada, ahorrando energía",
+  "live_view": "Vista en directo",
+  "indoor": "Interior",
+  "outdoor": "Exterior",
+  "snapshot": "Hacer foto",
+  "record_audio": "Grabar 5 s de sonido",
+  "motion": "Grabar cuando algo se mueva",
+  "ir_light": "Luz infrarroja",
+  "auto": "Auto",
+  "on": "Encendida",
+  "off": "Apagada",
+  "batteries": "Baterías",
+  "bank": "Banco",
+  "supplying": "alimenta la casa",
+  "charging": "cargando",
+  "next_to_charge": "siguiente en cargar",
+  "standby": "en reserva",
+  "solar_now": "Solar ahora",
+  "sensor_every": "sensores cada",
+  "reserve_note": "bajo el umbral de ahorro solo funcionan los sensores",
+  "nest_temp": "Temperatura del nido",
+  "nest_humidity": "Humedad del nido",
+  "outdoor_temp": "Temperatura exterior",
+  "weight": "Peso en la bandeja",
+  "light": "Luz",
+  "energy_level": "Nivel de energía",
+  "level_full": "Pleno",
+  "level_normal": "Normal",
+  "level_saving": "Ahorro",
+  "level_survival": "Supervivencia",
+  "reason_ondemand": "Encendida a petición tuya",
+  "reason_schedule": "Encendida por horario",
+  "reason_fixed": "Encendida en modo fijo",
+  "reason_heat": "Encendida para calentar con sol sobrante",
+  "h24": "24 horas",
+  "d3": "3 días",
+  "d7": "7 días",
+  "export_csv": "Descargar CSV",
+  "temperature": "Temperatura",
+  "humidity": "Humedad",
+  "solar_power": "Potencia solar",
+  "nest": "Nido",
+  "outdoors": "Exterior",
+  "time": "Hora",
+  "table": "Ver como tabla",
+  "no_data": "Aún no hay lecturas.",
+  "no_media": "Aún no hay grabaciones.",
+  "audio": "Sonido",
+  "motion_clip": "movimiento",
+  "energy_settings": "Cómo usa la energía la casa",
+  "save": "Guardar",
+  "saved": "Guardado.",
+  "saved_gallery": "Guardado en la galería.",
+  "tare": "Poner la báscula a cero",
+  "confirm_tare": "¿Poner la báscula a cero? Hazlo solo con la bandeja vacía y limpia.",
+  "confirm_fixed": "El modo fijo gasta mucha más energía y puede no sostenerse solo con sol. ¿Continuar?",
+  "estimate_title": "Autonomía prevista con estos ajustes",
+  "wh_day": "Consumo al día",
+  "days_dark": "Sin sol",
+  "days_winter": "Con sol de invierno",
+  "days_summer": "Con sol de verano",
+  "days": "días",
+  "sun_covers": "Lo cubre el sol",
+  "estimate_note": "Estimación desde la carga actual, no medición. A demanda supone 10 minutos de cámara al día.",
+  "mode_ondemand": "A demanda",
+  "mode_scheduled": "Programada",
+  "mode_fixed": "Fija (siempre encendida)",
+  "cfg_sensor_min": "Leer sensores cada",
+  "cfg_camera_mode": "Modo de cámara",
+  "cfg_session_min": "Minutos por petición",
+  "cfg_windows": "Horarios",
+  "cfg_fixed_hours_normal": "Horas al día del modo fijo en nivel Normal",
+  "cfg_ble_period_s": "Escuchar Bluetooth cada (s)",
+  "cfg_full_pct": "Nivel Pleno por encima de (%)",
+  "cfg_normal_pct": "Nivel Normal desde (%)",
+  "cfg_saving_pct": "Nivel Ahorro desde (%)",
+  "cfg_reserve_target": "Recargar el banco de reserva hasta (%)",
+  "cfg_nest_alert_c": "Alerta de calor en el nido (°C)",
+  "cfg_counter": "Contador de entradas",
+  "cfg_heat": "Calentar con sol sobrante",
+  "cfg_heat_below_c": "Calentar solo por debajo de (°C fuera)",
+  "help_sensor_min": "Más largo ahorra energía.",
+  "help_camera_mode": "A demanda es la opción que ahorra.",
+  "help_session_min": "Después la cámara se apaga sola.",
+  "help_windows": "Se usa en modo programado, hasta 4 tramos.",
+  "help_fixed_hours_normal": "En nivel Pleno no hay límite.",
+  "help_ble_period_s": "Más largo ahorra, pero tarda más en responder.",
+  "help_full_pct": "Todo lo que configures está disponible.",
+  "help_normal_pct": "Por debajo se pausan el modo programado y el fijo.",
+  "help_saving_pct": "Por debajo la reserva es intocable.",
+  "help_reserve_target": "El banco que no se usa se carga primero.",
+  "help_nest_alert_c": "Los pollos sufren en cajas recalentadas.",
+  "help_counter": "Mantiene despierto el controlador: gasta más.",
+  "help_heat": "Aporta como mucho unos pocos grados. Apagado por defecto.",
+  "help_heat_below_c": "Requiere nivel Pleno y sol.",
+  "alert_hot": "El nido está demasiado caliente. Abre la ventilación de verano y revisa la sombra.",
+  "pi_off": "La sesión terminó: en el equipo real la Raspberry Pi se está apagando.",
+  "err_generic": "Algo ha fallado",
+  "err_password": "Contraseña incorrecta.",
+  "err_wait": "Demasiados intentos. Espera un minuto.",
+  "err_battery_low": "Batería muy baja: la reserva se guarda para los sensores.",
+  "err_camera_off": "La cámara está apagada.",
+  "err_invalid": "Revisa los valores: alguno no es válido.",
+  "err_device": "Un dispositivo no responde."
+ },
+ "ble": {
+  "title": "Control Bluetooth de BirdSync",
+  "intro": "Enciende la cámara y consulta la casa sin Wi-Fi. Requiere Chrome o Edge en Android o en un ordenador (no Safari en iPhone). La primera orden pide el código de emparejamiento.",
+  "connect": "Conectar (puede tardar hasta 30 s)",
+  "connected": "Conectado.",
+  "disconnected": "Sin conexión.",
+  "status": "Leer estado",
+  "camera_on": "Encender cámara",
+  "camera_off": "Apagar cámara",
+  "sync_time": "Poner en hora",
+  "wifi": "Enviar datos Wi-Fi",
+  "ssid": "Nombre de la red",
+  "pass": "Contraseña de la red",
+  "send": "Enviar",
+  "unsupported": "Este navegador no tiene Web Bluetooth.",
+  "wifi_note": "La casa los guarda solo hasta que la Raspberry Pi los lee: enciende la cámara después."
+ },
+ "pdf": {
+  "title": "BirdSync — Guía de montaje",
+  "subtitle": "Casita nido solar con cámaras, sensores, WiFi y Bluetooth",
+  "status": "Versión de diseño 0.1. El modelo, los planos y el software se han comprobado en un ordenador. Aún no se ha impreso, cableado ni probado nada en exterior.",
+  "page": "Página",
+  "contents": "Índice",
+  "s_how": "Cómo funciona la casa",
+  "s_safety": "Antes de empezar: aves y seguridad",
+  "s_print": "Piezas impresas en 3D",
+  "s_shop": "Componentes y ferretería",
+  "s_wiring": "Electrónica y cableado",
+  "s_assembly": "Montaje paso a paso",
+  "s_wood": "Versión en madera",
+  "s_software": "Software y primer arranque",
+  "s_energy": "Energía: ahorro por diseño",
+  "s_place": "Colocación y mantenimiento",
+  "s_test": "Lista de pruebas del primer prototipo",
+  "how_intro": "Dos controladores se reparten el trabajo. Un ESP32 de bajo consumo vigila siempre; la Raspberry Pi Zero 2 W permanece apagada hasta que necesitas las cámaras o el panel web.",
+  "how_table": [
+   [
+    "",
+    "ESP32 (siempre vigilando)",
+    "Raspberry Pi Zero 2 W (apagada por defecto)"
+   ],
+   [
+    "Hace",
+    "sensores, reloj, dos baterías, interruptores, Bluetooth",
+    "cámaras, sonido, vídeo, panel web por WiFi"
+   ],
+   [
+    "Despierta",
+    "cada 10 minutos (configurable) y brevemente cada 30 s para el Bluetooth",
+    "a petición tuya, por horario o en modo fijo"
+   ]
+  ],
+  "how_list": [
+   "Pide la cámara desde el móvil por Bluetooth. La caja responde en unos 30 s y la Pi necesita después unos 30–45 s (estimado) para arrancar.",
+   "Fuera del alcance Bluetooth, la Pi solo responde en sus horarios programados o en modo fijo.",
+   "La cámara se apaga sola al terminar la sesión.",
+   "Capas de abajo arriba: bahía de electrónica, cámara térmica, bandeja de nido con báscula, cámara de nido, techo con cámara, altillo y tejado solar."
+  ],
+  "cap_assembled": "Casa montada",
+  "cap_open": "Puerta abierta para limpiar",
+  "cap_section": "Vista seccionada",
+  "cap_exploded": "Vista explotada",
+  "heat_note": "Sobre el calor: con la Pi apagada casi no hay calor residual, y 1 W solo puede sumar unos pocos grados. En verano el calor es un peligro: abre las correderas laterales. Un modo opcional (apagado por defecto) enciende la Pi con sol sobrante cuando hace frío.",
+  "safety_list": [
+   "Instala y modifica la caja solo fuera de la época de cría (en España, colócala en otoño o invierno). Nunca abras un nido ocupado; las aves silvestres y sus nidos están protegidos por ley.",
+   "Usa contrachapado sin tratar en el interior. Sin pintura, barniz ni vapores de pegamento en la cámara de nido; deja curar la silicona varios días antes de que puedan entrar las aves.",
+   "Sin percha bajo la entrada: ayuda a los depredadores.",
+   "Evita el sol de tarde. Por encima de 35 °C dentro, los pollos corren peligro.",
+   "Baterías: usa LiFePO4 con placa de protección y un fusible en cada una. Nunca cortocircuites, perfores ni sueldes una celda. Nunca cargues bajo 0 °C.",
+   "El circuito de conmutación de baterías es un diseño sin construir. Haz las pruebas de mesa antes de instalarlo.",
+   "Las cámaras solo deben ver tu propiedad. No apuntes la cámara exterior a vecinos ni a la vía pública, y respeta la ley de privacidad antes de grabar sonido.",
+   "El panel web usa HTTP simple: mantenlo en tu red doméstica y nunca lo abras a internet."
+  ],
+  "print_intro": "Los archivos están en output/stl, ya girados en posición de impresión. La escena editable es output/blend/birdsync.blend. Todas las piezas caben en una impresora de 220 × 220 × 250 mm.",
+  "print_settings": [
+   [
+    "Ajuste",
+    "Recomendación"
+   ],
+   [
+    "Material",
+    "ASA (mejor en exterior) o PETG. No PLA. Cuerpo en color claro, tejado y detalles en verde oscuro"
+   ],
+   [
+    "Boquilla / capa",
+    "0,4 mm / 0,2 mm"
+   ],
+   [
+    "Paredes",
+    "Al menos 4 perímetros"
+   ],
+   [
+    "Relleno",
+    "20–30 % giroide"
+   ],
+   [
+    "Soportes",
+    "Revisa la vista previa del laminador: hacen falta bajo voladizos del altillo, tejado, resalte de la puerta, apoyos y taladros horizontales"
+   ],
+   [
+    "Ajuste mecánico",
+    "Imprime primero una unión (tapa inferior) y comprueba la holgura de 0,3 mm"
+   ]
+  ],
+  "parts_head": [
+   "Vista",
+   "Pieza (nombre de archivo)",
+   "Medidas (mm)",
+   "Volumen macizo",
+   "Cant."
+  ],
+  "choose_one": "elige uno",
+  "mass_note": "Volumen macizo del conjunto (un anillo): {vol} cm³, unos {kg} kg de ASA si se imprimiera macizo. Con relleno, las piezas pesan menos.",
+  "ring_note": "Anillos de entrada: 28 mm para los páridos más pequeños, 32 mm para carbonero y gorrión, 35 mm solo si la especie local lo necesita. Las fuentes difieren según la especie: consulta recomendaciones de tu zona.",
+  "shop_intro": "Los modelos son candidatos elegidos por sus descripciones. Las medidas marcadas como no verificadas en design/params.py deben medirse antes de imprimir; ajusta los números y vuelve a ejecutar make.",
+  "shop_head": [
+   "Cant.",
+   "Elemento",
+   "Especificación"
+  ],
+  "groups": {
+   "compute": "Cómputo",
+   "camera": "Cámaras y sonido",
+   "sensor": "Sensores",
+   "power": "Energía",
+   "hardware": "Ferretería y materiales"
+  },
+  "power_intro": "Cada banco de batería tiene su cargador, fusible y monitor de corriente. Solo la entrada solar se conmuta entre cargadores, y los diodos ideales impiden que la corriente pase de un banco al otro.",
+  "power_list": [
+   "Ajusta ambos cargadores a 3,65 V (puente LiFePO4) y mídelo antes de conectar una celda.",
+   "Conecta cada NTC de 10 kΩ a su cargador y pega la sonda a su celda; coloca una sonda DS18B20 por celda.",
+   "Por banco: celda con protección → fusible 3 A → shunt INA228 → BAT del cargador y entrada del diodo ideal.",
+   "El pin de activación del LM66100 compara con su tensión de entrada: usa la etapa con transistor y verifica que desconecta de verdad.",
+   "El USB-C auxiliar se une a la entrada solar con su propio diodo de bloqueo; nunca unas USB y panel directamente.",
+   "Pon 1 kΩ en serie en las dos líneas serie entre ESP32 y Pi.",
+   "Procedimiento completo y orden de pruebas: hardware/power_circuit.es.md."
+  ],
+  "pins_esp": "Pines del ESP32",
+  "pins_pi": "Pines de la Raspberry Pi (numeración BCM)",
+  "pins_head": [
+   "GPIO",
+   "Señal",
+   "Uso"
+  ],
+  "i2c_title": "Direcciones I2C del bus del ESP32",
+  "assembly_intro": "En naranja, lo que se añade en cada paso. No conectes las baterías hasta cablear y revisar el paso 2. Aprieta los tornillos con suavidad: roscan en plástico.",
+  "steps": {
+   "sled": [
+    "Bandeja de electrónica",
+    "Coloca los dos prensaestopas en la tapa inferior. Atornilla la bandeja de baterías a la tapa desde abajo con 4 tornillos M3.",
+    "Apoya las celdas en sus cunas y sujétalas con bridas por las ranuras. Mantenlas desconectadas.",
+    "Fija cargadores, monitores de corriente, amplificador de báscula y elevador 5 V con cinta de espuma o bridas. Pon un fusible en cada positivo."
+   ],
+   "deck": [
+    "Plataforma superior",
+    "Atornilla la Pi Zero 2 W en sus cuatro separadores (M2.5) y asienta el ESP32 entre los carriles. Fija el reloj y el convertidor de 3,3 V con cinta de espuma.",
+    "Atornilla la plataforma sobre los cuatro pilares. Cablea según los esquemas; pasa los cables por las aberturas laterales.",
+    "Haz las pruebas de mesa y graba el firmware ahora, con todo accesible."
+   ],
+   "bay": [
+    "Bahía de electrónica",
+    "Monta el interruptor y la entrada USB-C con tapa; séllalos.",
+    "Mete el sensor exterior en su abrigo, pasa los cables por la pared izquierda y atornilla el abrigo.",
+    "Introduce la bandeja desde abajo, coloca el cordón de junta y cierra con 4 tornillos M3 en los postes de las esquinas."
+   ],
+   "thermal": [
+    "Módulo térmico",
+    "Baja los cables de la célula de carga por el agujero de la plataforma y del suelo.",
+    "Monta las dos correderas laterales con 2 tornillos cada una, flojos para que deslicen. Atrás del todo = abierto (verano); adelante = cerrado (invierno).",
+    "Haz primero en la mesa el paso de la báscula; después apoya el módulo en la bahía y fíjalo con 4 tornillos laterales."
+   ],
+   "scale": [
+    "Báscula y bandeja de nido",
+    "Atornilla la célula de carga al apoyo elevado, metiendo los tornillos desde abajo por los dos agujeros de acceso. La flecha de la célula marca el sentido de la carga (hacia abajo en el extremo libre).",
+    "Atornilla la bandeja al extremo libre desde arriba. No debe tocar ninguna pared: presiónala y comprueba que vuelve.",
+    "Introduce la bandeja por la puerta abierta cuando el módulo de nido esté colocado."
+   ],
+   "nest": [
+    "Cámara de nido",
+    "Apoya el módulo sobre el térmico y fíjalo con los tornillos laterales y traseros.",
+    "Coloca el forro de contrachapado: dos laterales y trasera (con sus dos rebajes para las tuercas de los soportes). Ráyalo bajo la entrada.",
+    "Fija el cubrecables sobre el agujero trasero con dos tornillos M2 o silicona neutra."
+   ],
+   "door": [
+    "Puerta y entrada",
+    "Mete los pares emisor-receptor IR de 3 mm en los alojamientos laterales del resalte; deja un bucle de cable suave junto al eje.",
+    "Introduce el anillo de entrada elegido y fíjalo con 2 tornillos. Añade el forro de la puerta.",
+    "Cuelga la puerta con un tornillo M3 por cada lateral como eje. Abre unos 70°. Bloquéala con otro tornillo M3 por el lateral derecho."
+   ],
+   "outdoor_camera": [
+    "Cámara exterior",
+    "Atornilla la placa de cámara USB dentro de la visera y pega un disco transparente sobre el agujero del sensor de luz, con el BH1750 debajo.",
+    "Pasa los cables por la banda frontal y atornilla la visera. Sella el borde superior."
+   ],
+   "ceiling": [
+    "Techo con cámara",
+    "Atornilla la Camera Module 3 en sus separadores, con la lente hacia abajo por la ventana. Mete los cuatro LED de 940 nm en sus agujeros y fija el micrófono sobre los suyos.",
+    "Fija el sensor del nido (SHT41) bajo la parte trasera de la placa, lejos de los LED.",
+    "Saca los cables por la ranura trasera, tras el cubrecables y fuera por la pared posterior. Apoya la placa sobre el encaje del módulo de nido."
+   ],
+   "roof": [
+    "Altillo y tejado solar",
+    "Solapa las dos mitades del tejado y atorníllalas a los cuatro postes del altillo. Pasa los cables del panel por el agujero.",
+    "Asienta el panel en el marco con silicona neutra de exterior, dejando libres los desagües del borde inferior.",
+    "Coloca el altillo sobre el módulo de nido en la orientación que mire el panel al sur y fíjalo con 4 tornillos. Comprueba la tensión del panel."
+   ],
+   "mounting": [
+    "Canal trasero y soportes",
+    "Coloca los cables en el canal trasero y atornilla sus dos mitades.",
+    "Atornilla los dos soportes a la trasera con tornillos M3 y tuercas.",
+    "Fija los soportes a una pared con tornillos o a un tronco con cinchas suaves. Nunca claves en un árbol."
+   ]
+  },
+  "wood_intro": "El mismo espacio interior en pino de 15 mm, para reutilizar la bandeja, plataforma, bandeja de nido, anillos, visera y soportes impresos. Planos a tamaño real: plans/output/es (SVG, imprimir al 100 %) y plans/output/dxf (CNC o láser). Esta versión no tiene altillo separado: el techo de cámara va entre las paredes y el tejado cierra arriba.",
+  "wood_steps": [
+   "Corta todas las piezas, taladra los agujeros y haz los biseles de 25°. Redondea el borde superior delantero de la puerta.",
+   "Atornilla la trasera entre los dos laterales, a ras de su canto posterior. Añade la banda frontal fija y el panel frontal inferior, a ras del frente.",
+   "Fija dentro, de abajo arriba: el separador térmico a {divider} mm del suelo, los dos listones y la plataforma de la báscula con su cara superior a {deck} mm. Monta la célula como en la versión impresa.",
+   "Cuelga la puerta con dos tornillos eje por los laterales y añade el tornillo de bloqueo a la derecha.",
+   "Apoya el techo de cámara en dos listoncillos con su cara superior a {ceiling} mm y atornilla el tejado.",
+   "Atornilla la base desde abajo con la bandeja de electrónica encima. El separador de contrachapado, las ranuras y los agujeros laterales forman el paso de aire.",
+   "Usa solo tornillos y cola de exterior lejos de la cámara de nido. El interior sin pintar; aceite o pintura al agua solo fuera."
+  ],
+  "liner_title": "Forro de contrachapado para la versión impresa",
+  "sw_pi": "Raspberry Pi",
+  "sw_pi_list": [
+   "Graba Raspberry Pi OS Lite (64 bits) en la tarjeta con Raspberry Pi Imager; configura ahí usuario, WiFi y SSH.",
+   "Copia el repositorio a la Pi y lee software/install.sh antes de ejecutarlo: bash software/install.sh",
+   "Reinicia. La primera contraseña web está en software/data/first-password.txt: apúntala y borra el archivo.",
+   "Abre http://<nombre-de-tu-pi>.local:8080 mientras la Pi esté despierta."
+  ],
+  "sw_esp": "Firmware del ESP32",
+  "sw_esp_list": [
+   "Instala PlatformIO y ejecuta en la carpeta firmware: pio run -t upload",
+   "Abre una vez la consola serie (pio device monitor): muestra el código Bluetooth de 6 cifras. Guárdalo.",
+   "Abre software/ble/control.html en Chrome o Edge para encender la cámara, poner en hora y enviar los datos WiFi.",
+   "Calibra: pon la báscula a cero en el panel con la bandeja vacía. El factor de gramos está en firmware/src/main.cpp (scale_f).",
+   "El firmware compila para la placa, pero aún no se ha probado en ella."
+  ],
+  "sw_try": "Pruébalo ya sin hardware (la lógica de energía real corre en tu ordenador): make demo",
+  "cap_panel": "Panel web: inglés por defecto, español en el menú de idioma.",
+  "energy_intro": "De fábrica, todo lo opcional está apagado: sensores cada 10 minutos, sin cámara, sin infrarrojos, sin sonido y sin contador de entradas.",
+  "modes": [
+   [
+    "Modo de cámara",
+    "Comportamiento"
+   ],
+   [
+    "A demanda (por defecto)",
+    "Solo cuando lo pides, 5 minutos (hasta 30)"
+   ],
+   [
+    "Programada",
+    "Hasta 4 tramos diarios; se pausa bajo el nivel Normal"
+   ],
+   [
+    "Fija",
+    "Siempre en nivel Pleno; limitada a 4 h al día en Normal; se pausa por debajo"
+   ]
+  ],
+  "levels": [
+   [
+    "Nivel",
+    "Carga",
+    "Qué ocurre"
+   ],
+   [
+    "Pleno",
+    "más del 70 %",
+    "Todo lo que configures"
+   ],
+   [
+    "Normal",
+    "40–70 %",
+    "A demanda; modo fijo limitado por horas"
+   ],
+   [
+    "Ahorro",
+    "20–40 %",
+    "Solo manual, 3 minutos; sensores cada 15 min o más"
+   ],
+   [
+    "Supervivencia",
+    "menos del 20 %",
+    "Sensores cada 30 min; la reserva es intocable"
+   ]
+  ],
+  "sharing": [
+   "El banco más lleno alimenta la casa; solo cambia cuando el otro le supera en 15 puntos o baja del 10 %.",
+   "El solar carga primero el banco en reposo, hasta el objetivo de reserva, y después el activo.",
+   "No se carga bajo 1 °C ni sobre 45 °C; se reanuda sobre 4 °C y bajo 42 °C.",
+   "La carga se estima contando corriente, con corrección al llenarse o vaciarse."
+  ],
+  "place_list": [
+   "Altura de 2–4 m, entrada entre norte y este, ligeramente inclinada hacia delante, con vuelo despejado y fuera del alcance de gatos.",
+   "Gira solo el altillo para que el panel mire al sur. La sombra sobre el panel reduce mucho la energía.",
+   "Una caja por territorio de páridos; deja varios metros entre cajas del mismo tipo.",
+   "Cobertura: comprueba que el móvil conecta por Bluetooth y llega el WiFi antes de fijar la caja."
+  ],
+  "care_table": [
+   [
+    "Cuándo",
+    "Tarea"
+   ],
+   [
+    "Otoño, tras la cría",
+    "Retira el nido viejo, cepilla la bandeja, enjuaga con agua hirviendo y deja secar. Pon la báscula a cero"
+   ],
+   [
+    "Otoño",
+    "Cierra las correderas; revisa juntas, tornillos y cinchas (aflójalas según crece el árbol)"
+   ],
+   [
+    "Final de invierno",
+    "Limpia el panel y las ventanas de cámara; prueba cámaras y sensores; revisa baterías"
+   ],
+   [
+    "Final de primavera",
+    "Abre las correderas antes del calor"
+   ],
+   [
+    "Época de cría",
+    "No abras ni toques la caja; obsérvala por el panel"
+   ],
+   [
+    "Cada año",
+    "Revisa celdas, fusibles y prensaestopas: corrosión o hinchazón"
+   ]
+  ],
+  "test_list": [
+   "Todas las piezas se imprimen y las uniones, bandeja, puerta y correderas se mueven libres.",
+   "Las medidas reales de los componentes coinciden con design/params.py.",
+   "El circuito de baterías supera las seis pruebas de mesa.",
+   "Las corrientes medidas en reposo, despertar, ventana Bluetooth y uso de la Pi sustituyen las estimaciones de energy_model.py.",
+   "El firmware compila, duerme, despierta, se empareja por Bluetooth y apaga la Pi limpiamente.",
+   "Funcionan las dos cámaras, la luz infrarroja, el micrófono, la báscula y el contador.",
+   "Prueba de manguera: sin agua en la bahía de electrónica.",
+   "Día soleado: el nido no pasa de 35 °C con las correderas abiertas.",
+   "Una semana en exterior antes de la época de cría."
+  ]
+ },
+ "parts": {
+  "base_lid": "Tapa inferior",
+  "battery_tray": "Bandeja de baterías",
+  "electronics_deck": "Plataforma superior",
+  "electronics_bay": "Bahía de electrónica",
+  "sensor_shield": "Abrigo del sensor exterior",
+  "thermal_module": "Módulo térmico y base de báscula",
+  "vent_shutter_left": "Corredera izquierda",
+  "vent_shutter_right": "Corredera derecha",
+  "nest_tray": "Bandeja de nido con báscula",
+  "nest_module": "Cámara de nido",
+  "door": "Puerta frontal abatible",
+  "entrance_ring_28": "Anillo de entrada 28 mm",
+  "entrance_ring_32": "Anillo de entrada 32 mm",
+  "entrance_ring_35": "Anillo de entrada 35 mm",
+  "cable_guard": "Cubrecables",
+  "camera_hood": "Visera de cámara exterior",
+  "ceiling_plate": "Techo de cámara",
+  "head": "Altillo",
+  "roof_left": "Tejado, mitad izquierda",
+  "roof_right": "Tejado, mitad derecha",
+  "cable_channel_lower": "Canal trasero inferior",
+  "cable_channel_upper": "Canal trasero superior",
+  "wall_bracket_lower": "Soporte de pared inferior",
+  "wall_bracket_upper": "Soporte de pared superior"
+ }
+}

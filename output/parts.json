@@ -1,0 +1,388 @@
+{
+ "parts": [
+  {
+   "name": "base_lid",
+   "size_mm": [
+    150.0,
+    150.0,
+    5.6
+   ],
+   "volume_cm3": 72.8,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "battery_tray",
+   "size_mm": [
+    128.0,
+    128.0,
+    45.0
+   ],
+   "volume_cm3": 59.1,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "electronics_deck",
+   "size_mm": [
+    126.0,
+    126.0,
+    7.0
+   ],
+   "volume_cm3": 36.8,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "electronics_bay",
+   "size_mm": [
+    150.0,
+    150.0,
+    84.0
+   ],
+   "volume_cm3": 162.9,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "sensor_shield",
+   "size_mm": [
+    26.0,
+    48.0,
+    56.0
+   ],
+   "volume_cm3": 11.9,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "thermal_module",
+   "size_mm": [
+    150.0,
+    150.0,
+    26.0
+   ],
+   "volume_cm3": 154.5,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "vent_shutter_left",
+   "size_mm": [
+    12.8,
+    132.0,
+    5.4
+   ],
+   "volume_cm3": 3.2,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "vent_shutter_right",
+   "size_mm": [
+    12.8,
+    132.0,
+    5.4
+   ],
+   "volume_cm3": 3.2,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "nest_tray",
+   "size_mm": [
+    132.6,
+    132.6,
+    13.9
+   ],
+   "volume_cm3": 61.2,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "nest_module",
+   "size_mm": [
+    150.0,
+    150.0,
+    238.0
+   ],
+   "volume_cm3": 361.4,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "door",
+   "size_mm": [
+    142.0,
+    188.8,
+    14.0
+   ],
+   "volume_cm3": 93.9,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "entrance_ring_28",
+   "size_mm": [
+    56.0,
+    56.0,
+    17.0
+   ],
+   "volume_cm3": 17.9,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": true
+  },
+  {
+   "name": "entrance_ring_32",
+   "size_mm": [
+    56.0,
+    56.0,
+    17.0
+   ],
+   "volume_cm3": 14.7,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "entrance_ring_35",
+   "size_mm": [
+    56.0,
+    56.0,
+    17.0
+   ],
+   "volume_cm3": 12.1,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": true
+  },
+  {
+   "name": "cable_guard",
+   "size_mm": [
+    34.0,
+    23.9,
+    14.0
+   ],
+   "volume_cm3": 4.1,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "camera_hood",
+   "size_mm": [
+    57.0,
+    38.4,
+    34.0
+   ],
+   "volume_cm3": 13.2,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "ceiling_plate",
+   "size_mm": [
+    142.6,
+    142.6,
+    6.0
+   ],
+   "volume_cm3": 59.1,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "head",
+   "size_mm": [
+    150.0,
+    150.0,
+    91.9
+   ],
+   "volume_cm3": 117.3,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "roof_left",
+   "size_mm": [
+    121.0,
+    196.0,
+    6.4
+   ],
+   "volume_cm3": 97.1,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "roof_right",
+   "size_mm": [
+    120.8,
+    196.0,
+    6.4
+   ],
+   "volume_cm3": 97.2,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "cable_channel_lower",
+   "size_mm": [
+    60.0,
+    134.9,
+    10.0
+   ],
+   "volume_cm3": 26.5,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "cable_channel_upper",
+   "size_mm": [
+    60.0,
+    144.1,
+    10.0
+   ],
+   "volume_cm3": 28.3,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "wall_bracket_lower",
+   "size_mm": [
+    200.0,
+    24.0,
+    11.9
+   ],
+   "volume_cm3": 38.8,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  },
+  {
+   "name": "wall_bracket_upper",
+   "size_mm": [
+    200.0,
+    24.0,
+    12.0
+   ],
+   "volume_cm3": 38.8,
+   "open_edges": 0,
+   "fits_bed": true,
+   "optional": false
+  }
+ ],
+ "steps": [
+  [
+   "sled",
+   [
+    "battery_tray",
+    "cell_0",
+    "cell_1",
+    "charger_a",
+    "charger_b",
+    "ina228_a",
+    "ina228_b",
+    "hx711",
+    "boost_5v",
+    "base_lid"
+   ]
+  ],
+  [
+   "deck",
+   [
+    "electronics_deck",
+    "pi_zero_2w",
+    "esp32"
+   ]
+  ],
+  [
+   "bay",
+   [
+    "electronics_bay",
+    "sensor_shield"
+   ]
+  ],
+  [
+   "thermal",
+   [
+    "thermal_module",
+    "vent_shutter_left",
+    "vent_shutter_right"
+   ]
+  ],
+  [
+   "scale",
+   [
+    "load_cell",
+    "nest_tray"
+   ]
+  ],
+  [
+   "nest",
+   [
+    "nest_module",
+    "cable_guard"
+   ]
+  ],
+  [
+   "door",
+   [
+    "door",
+    "entrance_ring_32"
+   ]
+  ],
+  [
+   "outdoor_camera",
+   [
+    "usb_camera",
+    "camera_hood"
+   ]
+  ],
+  [
+   "ceiling",
+   [
+    "ceiling_plate",
+    "camera_module",
+    "camera_lens"
+   ]
+  ],
+  [
+   "roof",
+   [
+    "head",
+    "roof_left",
+    "roof_right",
+    "solar_panel"
+   ]
+  ],
+  [
+   "mounting",
+   [
+    "cable_channel_lower",
+    "cable_channel_upper",
+    "wall_bracket_lower",
+    "wall_bracket_upper"
+   ]
+  ]
+ ],
+ "total_height_mm": 434.1,
+ "door_open_deg": 70
+}

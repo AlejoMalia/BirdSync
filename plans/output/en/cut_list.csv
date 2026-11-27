@@ -1,0 +1,16 @@
+Piece,Width (mm),Height (mm),Material,Qty,Notes
+Left side,165.6,455.2,pine board 15 mm,1,Sloped top edge: cut at 25°
+Right side,165.6,455.2,pine board 15 mm,1,Sloped top edge: cut at 25°
+Back,135.6,455.2,pine board 15 mm,1,Top edge: 25° bevel following the roof
+Front fixed band,135.6,69.0,pine board 15 mm,1,Top edge: 25° bevel following the roof
+Front lower panel,135.6,125.5,pine board 15 mm,1,
+Hinged door,133.6,188.0,pine board 15 mm,1,Round the top front edge (radius 15 mm). Lock with a screw through the right side
+Removable base,135.6,135.6,pine board 15 mm,1,Screwed from below; carries the electronics sled
+Heat divider,135.6,135.6,untreated plywood 4 mm,1,
+Air-gap spacer,135.6,12.0,pine board 12 mm,2,"Two strips, front and back"
+Scale deck,135.6,135.6,pine board 15 mm,1,Load cell holes: countersink from below
+Camera ceiling,135.6,135.6,untreated plywood 4 mm,1,"Camera, 4 IR LEDs, microphone and cable notch"
+Roof,240.0,215.0,pine board 15 mm,1,Fit a drip groove under the front edge; glue the panel with outdoor silicone
+Liner: side,132.6,222.0,untreated plywood 4 mm,2,Printed version only. Score climbing lines under the entrance
+Liner: back,143.0,196.0,untreated plywood 4 mm,1,Printed version only. Score climbing lines under the entrance
+Liner: door,127.6,111.7,untreated plywood 4 mm,1,Printed version only. Score climbing lines under the entrance

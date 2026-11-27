@@ -1,0 +1,8 @@
+# Copy to config.toml. Energy settings are changed in the web panel instead.
+# port = 8080
+# serial_port = "/dev/serial0"
+# outdoor_device = ""      # empty: first USB camera found
+# audio_device = "default"
+# media_limit_mb = 2000
+# Set 8 or more characters to open an access point when no known Wi-Fi is found.
+# hotspot_password = ""

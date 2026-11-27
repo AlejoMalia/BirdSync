@@ -1,0 +1,45 @@
+group,qty,item_en,item_es,spec_en,spec_es
+compute,1,Raspberry Pi Zero 2 W,Raspberry Pi Zero 2 W,with pin header,con tira de pines
+compute,1,High-endurance microSD,microSD de alta resistencia,32 GB or more,32 GB o más
+compute,1,DFRobot FireBeetle 2 ESP32-E,DFRobot FireBeetle 2 ESP32-E,enable its low-power solder jumper (see maker wiki),activa su puente de bajo consumo (wiki del fabricante)
+compute,1,DS3231 clock module,Módulo reloj DS3231,with backup coin cell suited to the module,con pila de respaldo adecuada al módulo
+camera,1,Raspberry Pi Camera Module 3 NoIR Wide,Raspberry Pi Camera Module 3 NoIR Wide,indoor camera,cámara interior
+camera,1,Camera cable for Pi Zero (22 to 15 pin),Cable de cámara para Pi Zero (22 a 15 pines),500 mm,500 mm
+camera,1,USB (UVC) camera board,Placa de cámara USB (UVC),32 x 32 mm with micro-USB OTG cable,32 x 32 mm con cable OTG micro-USB
+camera,4,940 nm IR LED 5 mm,LED IR 940 nm 5 mm,with series resistors,con resistencias en serie
+camera,1,I2S MEMS microphone,Micrófono MEMS I2S,INMP441 or SPH0645 board,placa INMP441 o SPH0645
+sensor,1,SHT41 breakout,Placa SHT41,nest temperature and humidity,temperatura y humedad del nido
+sensor,1,BME280 breakout,Placa BME280,outdoor temperature humidity pressure,temperatura humedad y presión exterior
+sensor,1,BH1750 breakout,Placa BH1750,light,luz
+sensor,1,Bar load cell 1 kg + HX711,Célula de carga de barra 1 kg + HX711,80 x 12.7 x 12.7 mm,80 x 12.7 x 12.7 mm
+sensor,2,3 mm IR emitter and receiver pair,Par emisor y receptor IR 3 mm,entrance counter (optional),contador de entrada (opcional)
+sensor,2,DS18B20 waterproof probe,Sonda DS18B20 estanca,one per battery,una por batería
+power,1,Solar panel 6 V 6 W,Panel solar 6 V 6 W,about 220 x 175 mm - measure before printing the roof,unos 220 x 175 mm - medir antes de imprimir el tejado
+power,2,LiFePO4 32700 cell with protection board,Celda LiFePO4 32700 con placa de protección,3.2 V about 6000 mAh,3.2 V unos 6000 mAh
+power,2,32700 holder with leads,Portapilas 32700 con cables,or welded tabs - never solder the cell body,o lengüetas soldadas por puntos - nunca soldar la celda
+power,2,bq25185 solar charger board,Placa cargadora solar bq25185,jumpered to 3.65 V LiFePO4 with 10k NTC,puenteada a 3.65 V LiFePO4 con NTC de 10k
+power,2,10k NTC thermistor,Termistor NTC 10k,cold-charge protection,protección de carga en frío
+power,2,INA228 breakout,Placa INA228,coulomb counter per battery,contador de carga por batería
+power,1,INA219 breakout,Placa INA219,solar input,entrada solar
+power,2,LM66100 ideal-diode breakout,Placa de diodo ideal LM66100,load selection with reverse blocking,selección de carga con bloqueo inverso
+power,2,High-side P-MOSFET switch module,Módulo interruptor P-MOSFET lado alto,solar routing to each charger,reparto solar a cada cargador
+power,6,Small N-MOSFET + resistors,N-MOSFET pequeño + resistencias,level control of switches and LEDs,control de interruptores y LED
+power,1,5 V boost converter with enable,Elevador 5 V con activación,at least 1.5 A from 3.0 V with output disconnect,al menos 1.5 A desde 3.0 V con desconexión de salida
+power,1,3.3 V low-quiescent buck-boost,Buck-boost 3.3 V de bajo consumo,powers ESP32 and sensors,alimenta ESP32 y sensores
+power,1,USB power switch module,Módulo interruptor de alimentación USB,outdoor camera,cámara exterior
+power,2,Inline fuse 3 A,Fusible en línea 3 A,one per battery positive,uno por positivo de batería
+power,1,Waterproof power switch 12 mm,Interruptor estanco 12 mm,latching,con enclavamiento
+power,1,Waterproof momentary button or reed switch,Pulsador estanco o interruptor reed,wake button,botón de despertar
+power,1,Panel-mount USB-C inlet with cap,Entrada USB-C de panel con tapa,auxiliary 5 V charge,carga auxiliar 5 V
+hardware,20,M3 x 8 self-tapping screws,Tornillos autorroscantes M3 x 8,module joints,uniones de módulos
+hardware,40,M3 x 10 screws and nuts assortment,Surtido tornillos y tuercas M3 x 10,stainless,inoxidables
+hardware,2,M4 x 16 screws,Tornillos M4 x 16,load cell to deck - check your cell,célula a plataforma - comprobar la célula
+hardware,2,M5 x 12 countersunk screws,Tornillos avellanados M5 x 12,tray to load cell - check your cell,bandeja a célula - comprobar la célula
+hardware,8,M2.5 x 8 screws,Tornillos M2.5 x 8,Pi and standoffs,Pi y separadores
+hardware,8,M2 x 6 self-tapping screws,Autorroscantes M2 x 6,camera boards,placas de cámara
+hardware,2,PG7 cable gland,Prensaestopas PG7,base lid,tapa inferior
+hardware,1,Silicone gasket cord 2 mm,Cordón de junta de silicona 2 mm,base lid and joints,tapa y uniones
+hardware,1,Neutral-cure outdoor silicone,Silicona neutra de exterior,panel and cable holes,panel y pasos de cable
+hardware,4,Wall screws with plugs or 2 tree straps,Tacos y tornillos o 2 cinchas de árbol,mounting - never nail into trees,montaje - nunca clavar en árboles
+hardware,1,ASA or PETG filament,Filamento ASA o PETG,about 1.5 kg light colour plus dark green,aprox. 1.5 kg color claro más verde oscuro
+hardware,1,Untreated plywood 4 mm,Contrachapado sin tratar 4 mm,nest liner,forro del nido

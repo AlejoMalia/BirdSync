@@ -1,0 +1,12 @@
+__pycache__/
+output/frames/
+*.pyc
+.venv/
+.pio/
+*.db
+software/data/
+config.toml
+output/blend/*.blend1
+.DS_Store
+firmware/test_host/build/
+.DS_Store

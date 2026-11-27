@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230.0mm" height="545.2mm" viewBox="0 0 230.0 545.2" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Right side — pine board, thickness 15 mm, qty 1</text>
+<text x="8" y="17" font-size="3.6">Scale 1:1 — print at 100 %, check the 100 mm bar</text>
+<text x="8" y="23" font-size="3.6" fill="#a33">Sloped top edge: cut at 25°</text>
+<path d="M32.20,507.22 L197.80,507.22 L197.80,52.00 L32.20,129.22 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<circle cx="39.70" cy="208.22" r="1.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M38.50,208.22h2.4M39.70,207.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="72.20" cy="171.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M71.00,171.22h2.4M72.20,170.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="72.20" cy="404.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M71.00,404.22h2.4M72.20,403.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="115.00" cy="171.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M113.80,171.22h2.4M115.00,170.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="115.00" cy="404.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M113.80,404.22h2.4M115.00,403.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="157.80" cy="171.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M156.60,171.22h2.4M157.80,170.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="157.80" cy="404.22" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M156.60,404.22h2.4M157.80,403.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="85.00" cy="456.22" r="6.10" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M83.80,456.22h2.4M85.00,455.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<path d="M128.50,480.97 L141.50,480.97 L141.50,473.47 L128.50,473.47 Z" fill="white" stroke="black" stroke-width="0.3"/>
+<circle cx="39.70" cy="341.22" r="1.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M38.50,341.22h2.4M39.70,340.02v2.4" stroke="#c00" stroke-width="0.18"/>
+<text x="42.20" y="205.72" font-size="2.6" fill="#333">Ø3.5 (7.5, 299.0)</text>
+<text x="74.70" y="168.72" font-size="2.6" fill="#333">Ø8 (40.0, 336.0)</text>
+<text x="74.70" y="401.72" font-size="2.6" fill="#333">Ø8 (40.0, 103.0)</text>
+<text x="117.50" y="168.72" font-size="2.6" fill="#333">Ø8 (82.8, 336.0)</text>
+<text x="117.50" y="401.72" font-size="2.6" fill="#333">Ø8 (82.8, 103.0)</text>
+<text x="160.30" y="168.72" font-size="2.6" fill="#333">Ø8 (125.6, 336.0)</text>
+<text x="160.30" y="401.72" font-size="2.6" fill="#333">Ø8 (125.6, 103.0)</text>
+<text x="87.50" y="453.72" font-size="2.6" fill="#333">Ø12.2 (52.8, 51.0)</text>
+<text x="137.50" y="474.72" font-size="2.6" fill="#333">13×7.5 (102.8, 30.0)</text>
+<text x="42.20" y="338.72" font-size="2.6" fill="#333">Ø3.5 (7.5, 166.0)</text>
+<path d="M32.2,515.2205481904678H197.8M32.2,513.2205481904678v4M197.8,513.2205481904678v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="115.0" y="520.2205481904678" font-size="4" text-anchor="middle" fill="#1565c0">165.6</text>
+<path d="M24.200000000000003,507.22054819046775V129.22054819046775M22.200000000000003,507.22054819046775h4M22.200000000000003,129.22054819046775h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(19.200000000000003,318.22054819046775) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">378.0</text>
+<path d="M205.8,507.22054819046775V52.0M203.8,507.22054819046775h4M203.8,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(210.8,279.6102740952339) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">455.2</text>
+<path d="M8,537.2205481904678h100M8,535.2205481904678v4M108,535.2205481904678v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="538.7205481904678" font-size="4">100 mm</text></svg>

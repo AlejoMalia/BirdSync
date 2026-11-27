@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230.0mm" height="225.6mm" viewBox="0 0 230.0 225.6" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Techo de cámara — contrachapado sin tratar, grosor 4 mm, cant. 1</text>
+<text x="8" y="17" font-size="3.6">Escala 1:1 — imprime al 100 % y comprueba la barra de 100 mm</text>
+<text x="8" y="23" font-size="3.6" fill="#a33">Cámara, 4 LED IR, micrófono y muesca para cables</text>
+<path d="M47.20,187.60 L182.80,187.60 L182.80,52.00 L47.20,52.00 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<path d="M106.50,126.80 L123.50,126.80 L123.50,109.80 L106.50,109.80 Z" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M103.00,64.00 L127.00,64.00 L127.00,52.00 L103.00,52.00 Z" fill="white" stroke="black" stroke-width="0.3"/>
+<circle cx="104.50" cy="126.05" r="1.10" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M103.30,126.05h2.4M104.50,124.85v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="104.50" cy="113.55" r="1.10" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M103.30,113.55h2.4M104.50,112.35v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="125.50" cy="126.05" r="1.10" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M124.30,126.05h2.4M125.50,124.85v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="125.50" cy="113.55" r="1.10" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M124.30,113.55h2.4M125.50,112.35v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="91.00" cy="143.80" r="2.60" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M89.80,143.80h2.4M91.00,142.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="91.00" cy="95.80" r="2.60" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M89.80,95.80h2.4M91.00,94.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="139.00" cy="143.80" r="2.60" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M137.80,143.80h2.4M139.00,142.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="139.00" cy="95.80" r="2.60" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M137.80,95.80h2.4M139.00,94.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="156.00" cy="152.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M154.80,152.80h2.4M156.00,151.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="156.00" cy="149.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M154.80,149.80h2.4M156.00,148.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="156.00" cy="146.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M154.80,146.80h2.4M156.00,145.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="159.00" cy="152.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M157.80,152.80h2.4M159.00,151.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="159.00" cy="149.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M157.80,149.80h2.4M159.00,148.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="159.00" cy="146.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M157.80,146.80h2.4M159.00,145.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="162.00" cy="152.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M160.80,152.80h2.4M162.00,151.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="162.00" cy="149.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M160.80,149.80h2.4M162.00,148.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="162.00" cy="146.80" r="0.75" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M160.80,146.80h2.4M162.00,145.60v2.4" stroke="#c00" stroke-width="0.18"/>
+<path d="M47.2,195.6H182.8M47.2,193.6v4M182.8,193.6v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="115.0" y="200.6" font-size="4" text-anchor="middle" fill="#1565c0">135.6</text>
+<path d="M39.2,187.6V52.0M37.2,187.6h4M37.2,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(34.2,119.8) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">135.6</text>
+<path d="M8,217.6h100M8,215.6v4M108,215.6v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="219.1" font-size="4">100 mm</text></svg>

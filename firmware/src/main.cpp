@@ -1,0 +1,430 @@
+// BirdSync ESP32 firmware: sleeps almost always, samples on schedule, manages the
+// two batteries, listens on Bluetooth and powers the Raspberry Pi on demand.
+// Not yet tested on hardware.
+#include <Arduino.h>
+#include <Adafruit_BME280.h>
+#include <Adafruit_SHT4x.h>
+#include <BH1750.h>
+#include <DallasTemperature.h>
+#include <HX711.h>
+#include <LittleFS.h>
+#include <NimBLEDevice.h>
+#include <OneWire.h>
+#include <Preferences.h>
+#include <RTClib.h>
+#include <Wire.h>
+#include <driver/gpio.h>
+#include <esp_sleep.h>
+#include <sys/time.h>
+
+#include <sstream>
+
+#include "core.h"
+#include "monitors.h"
+#include "pins.h"
+
+namespace {
+
+#define NUS_SERVICE "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_RX "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_TX "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+
+constexpr uint32_t BLE_IDLE_TIMEOUT_S = 300;
+
+// Sample log in flash: fixed-size records in a ring, so wear stays even.
+class FlashStore : public bs::SampleStore {
+ public:
+  static constexpr uint32_t SLOTS = 2016;  // two weeks at 10 minutes
+  void begin(uint32_t next) {
+    next_ = next ? next : 1;
+    if (!LittleFS.exists("/log.bin")) {
+      File f = LittleFS.open("/log.bin", "w");
+      bs::Sample empty;
+      for (uint32_t i = 0; i < SLOTS; i++) f.write(reinterpret_cast<uint8_t *>(&empty), sizeof empty);
+    }
+  }
+  uint32_t next() const { return next_; }
+  void add(bs::Sample &s) override {
+    s.seq = next_++;
+    File f = LittleFS.open("/log.bin", "r+");
+    if (!f) return;
+    f.seek((s.seq % SLOTS) * sizeof s);
+    f.write(reinterpret_cast<uint8_t *>(&s), sizeof s);
+  }
+  std::vector<bs::Sample> since(uint32_t seq, size_t max) override {
+    std::vector<bs::Sample> out;
+    File f = LittleFS.open("/log.bin", "r");
+    if (!f) return out;
+    uint32_t first = next_ > SLOTS ? next_ - SLOTS : 1;
+    for (uint32_t i = std::max(seq + 1, first); i < next_ && out.size() < max; i++) {
+      bs::Sample s;
+      f.seek((i % SLOTS) * sizeof s);
+      if (f.read(reinterpret_cast<uint8_t *>(&s), sizeof s) == sizeof s && s.seq == i)
+        out.push_back(s);
+    }
+    return out;
+  }
+
+ private:
+  uint32_t next_ = 1;
+};
+
+// ------------------------------------------------- state kept during deep sleep
+RTC_DATA_ATTR bool rtcValid = false;
+// raw bytes: no constructor may touch this memory after a wake-up
+RTC_DATA_ATTR uint8_t rtcCtl[sizeof(bs::Controller::State)];
+RTC_DATA_ATTR float rtcSoc[2] = {-1, -1};
+RTC_DATA_ATTR double rtcCharge[2] = {0, 0};
+RTC_DATA_ATTR uint32_t rtcNextSample = 0;
+RTC_DATA_ATTR uint32_t rtcNextSeq = 1;
+
+bs::Controller ctl;
+bs::PiPower piPower;
+FlashStore store;
+bs::Protocol proto(ctl, piPower, store);
+bs::SocEstimator soc[2];
+bs::BeamCounter beams;
+
+Preferences prefs;
+RTC_DS3231 rtc;
+Adafruit_SHT4x sht;
+Adafruit_BME280 bme;
+BH1750 light;
+HX711 scale;
+OneWire oneWire(PIN_ONEWIRE);
+DallasTemperature probes(&oneWire);
+mon::Ina228 inaBank[2] = {{0x40}, {0x41}};
+mon::Ina219 inaSolar{0x45};
+
+NimBLECharacteristic *txChar = nullptr;
+volatile bool bleConnected = false;
+volatile uint32_t bleLastActivity = 0;
+QueueHandle_t bleLines;
+bool bleStarted = false;
+HardwareSerial piSerial(2);
+
+uint32_t now() { return static_cast<uint32_t>(time(nullptr)); }
+
+void setClock(uint32_t t) {
+  timeval tv{static_cast<time_t>(t), 0};
+  settimeofday(&tv, nullptr);
+}
+
+// ------------------------------------------------------------------- settings
+void loadConfig() {
+  String saved = prefs.getString("config", "");
+  std::istringstream in(saved.c_str());
+  std::vector<std::pair<std::string, std::string>> items;
+  std::string kv;
+  while (in >> kv) {
+    size_t eq = kv.find('=');
+    if (eq != std::string::npos) items.emplace_back(kv.substr(0, eq), kv.substr(eq + 1));
+  }
+  for (int pass = 0; pass < 2; pass++)  // thresholds depend on each other
+    for (auto &i : items) ctl.cfg.set(i.first, i.second);
+}
+
+// -------------------------------------------------------------------- outputs
+void drive(int pin, bool high) {
+  pinMode(pin, OUTPUT);
+  digitalWrite(pin, high);
+  gpio_hold_dis(static_cast<gpio_num_t>(pin));  // release after setting: no glitch
+}
+
+void apply(const bs::Outputs &o) {
+  // connect before disconnecting so the bus never drops
+  if (o.load[0]) drive(PIN_LOAD_A_OFF, LOW);
+  if (o.load[1]) drive(PIN_LOAD_B_OFF, LOW);
+  delay(5);
+  if (!o.load[0]) drive(PIN_LOAD_A_OFF, HIGH);
+  if (!o.load[1]) drive(PIN_LOAD_B_OFF, HIGH);
+  // solar: break before make
+  if (o.charge_bank != 0) drive(PIN_SOLAR_A_OFF, HIGH);
+  if (o.charge_bank != 1) drive(PIN_SOLAR_B_ON, LOW);
+  delay(5);
+  if (o.charge_bank == 0) drive(PIN_SOLAR_A_OFF, LOW);
+  if (o.charge_bank == 1) drive(PIN_SOLAR_B_ON, HIGH);
+  drive(PIN_PI_POWER, piPower.powered());
+}
+
+// -------------------------------------------------------------------- sensing
+void readBatteries() {
+  probes.requestTemperatures();
+  for (int i = 0; i < 2; i++) {
+    bs::Bank &b = proto.inputs.bank[i];
+    float v = b.volts, ma = 0;
+    double mah = rtcCharge[i];
+    inaBank[i].volts(v);
+    inaBank[i].milliamps(ma);
+    inaBank[i].charge_mah(mah);
+    float delta = soc[i].soc < 0 ? 0 : static_cast<float>(mah - rtcCharge[i]);
+    rtcCharge[i] = mah;
+    b.volts = v;
+    b.current_ma = ma;
+    b.soc = soc[i].update(delta, v, ma);
+    rtcSoc[i] = soc[i].soc;
+    float t = probes.getTempCByIndex(i);
+    // a missing probe blocks charging: report a temperature outside the window
+    b.temp_c = t == DEVICE_DISCONNECTED_C ? -100 : t;
+  }
+  proto.inputs.solar_w = inaSolar.watts();
+}
+
+void takeSample() {
+  bs::Sample s;
+  s.t = now();
+  sensors_event_t h, t;
+  if (sht.getEvent(&h, &t)) {
+    s.nest_c = t.temperature;
+    s.nest_rh = h.relative_humidity;
+    proto.inputs.nest_c = t.temperature;
+  }
+  bme.takeForcedMeasurement();
+  s.out_c = bme.readTemperature();
+  s.out_rh = bme.readHumidity();
+  s.hpa = bme.readPressure() / 100.0f;
+  proto.inputs.outdoor_c = s.out_c;
+  light.configure(BH1750::ONE_TIME_HIGH_RES_MODE);
+  delay(180);
+  s.lux = light.readLightLevel();
+  scale.power_up();
+  if (scale.wait_ready_timeout(600)) {
+    long raw = scale.read_average(5);
+    float factor = prefs.getFloat("scale_f", 420.0f);  // counts per gram: calibrate
+    s.weight_g = (raw - prefs.getLong("scale_o", 0)) / factor;
+  }
+  scale.power_down();
+  s.soc_a = proto.inputs.bank[0].soc;
+  s.soc_b = proto.inputs.bank[1].soc;
+  s.solar_w = proto.inputs.solar_w;
+  s.entries = beams.entries;
+  s.exits = beams.exits;
+  beams.entries = beams.exits = 0;
+  store.add(s);
+  rtcNextSeq = store.next();
+  proto.latest = s;
+}
+
+void controlStep() {
+  uint32_t t = now();
+  proto.outputs = ctl.step(t, proto.inputs);
+  piPower.step(t, proto.outputs.want_pi, digitalRead(PIN_PI_HALTED));
+  apply(proto.outputs);
+  if (proto.config_dirty) {
+    prefs.putString("config", ctl.cfg.dump().c_str());
+    proto.config_dirty = false;
+  }
+  if (proto.new_time) {
+    setClock(proto.new_time);
+    rtc.adjust(DateTime(proto.new_time));
+    rtcNextSample = 0;
+    proto.new_time = 0;
+  }
+  if (proto.tare_requested) {
+    scale.power_up();
+    if (scale.wait_ready_timeout(1000)) prefs.putLong("scale_o", scale.read_average(10));
+    scale.power_down();
+    proto.tare_requested = false;
+  }
+}
+
+// ------------------------------------------------------------------ bluetooth
+class ServerEvents : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer *, NimBLEConnInfo &) override {
+    bleConnected = true;
+    bleLastActivity = millis();
+  }
+  void onDisconnect(NimBLEServer *, NimBLEConnInfo &, int) override { bleConnected = false; }
+};
+
+class RxEvents : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &) override {
+    char line[208] = {0};
+    std::string v = c->getValue();
+    strncpy(line, v.c_str(), sizeof line - 1);
+    line[strcspn(line, "\r\n")] = 0;
+    xQueueSend(bleLines, line, 0);
+    bleLastActivity = millis();
+  }
+};
+
+void startBle() {
+  uint32_t pin = prefs.getUInt("pin", 0);
+  if (!pin) {  // random pairing code, created once; read it on the USB console
+    pin = 100000 + esp_random() % 900000;
+    prefs.putUInt("pin", pin);
+  }
+  Serial.printf("Bluetooth pairing code: %06u\n", static_cast<unsigned>(pin));
+  NimBLEDevice::init("BirdSync");
+  NimBLEDevice::setSecurityAuth(true, true, true);  // bonding, MITM, secure connections
+  NimBLEDevice::setSecurityPasskey(pin);
+  NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
+  NimBLEServer *server = NimBLEDevice::createServer();
+  server->setCallbacks(new ServerEvents());
+  server->advertiseOnDisconnect(false);
+  NimBLEService *svc = server->createService(NUS_SERVICE);
+  NimBLECharacteristic *rx = svc->createCharacteristic(
+      NUS_RX, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC | NIMBLE_PROPERTY::WRITE_AUTHEN);
+  rx->setCallbacks(new RxEvents());
+  txChar = svc->createCharacteristic(NUS_TX, NIMBLE_PROPERTY::NOTIFY);
+  svc->start();
+  NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
+  adv->addServiceUUID(NUS_SERVICE);
+  adv->setName("BirdSync");
+  adv->enableScanResponse(true);
+  adv->start();
+  bleStarted = true;
+}
+
+void bleReply(const std::string &text) {
+  std::string out = text + "\n";
+  for (size_t i = 0; i < out.size(); i += 20) {  // safe for the smallest MTU
+    txChar->setValue(reinterpret_cast<const uint8_t *>(out.data()) + i,
+                     std::min<size_t>(20, out.size() - i));
+    txChar->notify();
+    delay(15);
+  }
+}
+
+void serveLinks() {
+  char line[208];
+  while (bleStarted && xQueueReceive(bleLines, line, 0) == pdTRUE) {
+    if (strncmp(line, "WIFI?", 5) == 0 || strncmp(line, "BYE", 3) == 0) {
+      bleReply("ERR pi_only");  // these two belong to the wired Pi link
+      continue;
+    }
+    std::string r = proto.handle(line, now());
+    controlStep();
+    bleReply(r);
+  }
+  static String buf;
+  while (piPower.powered() && piSerial.available()) {
+    char c = piSerial.read();
+    if (c == '\n') {
+      std::string r = proto.handle(buf.c_str(), now());
+      buf = "";
+      controlStep();
+      piSerial.println(r.c_str());
+    } else if (c != '\r' && buf.length() < 220) {
+      buf += c;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------- sleep
+void goToSleep() {
+  if (bleStarted) NimBLEDevice::deinit(true);
+  bs::Controller::State state = ctl.save();
+  memcpy(rtcCtl, &state, sizeof state);
+  rtcValid = true;
+  scale.power_down();
+  for (int pin : {PIN_LOAD_A_OFF, PIN_LOAD_B_OFF, PIN_SOLAR_A_OFF, PIN_SOLAR_B_ON,
+                  PIN_PI_POWER, PIN_BEAM_LED, PIN_HX711_SCK})
+    gpio_hold_en(static_cast<gpio_num_t>(pin));
+  gpio_deep_sleep_hold_en();
+  uint32_t t = now();
+  uint32_t toSample = rtcNextSample > t ? rtcNextSample - t : 1;
+  uint32_t secs = std::min<uint32_t>(toSample, ctl.cfg.ble_period_s);
+  esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(secs) * 1000000ULL);
+  esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(PIN_BUTTON), 0);
+  esp_deep_sleep_start();
+}
+
+}  // namespace
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_PI_HALTED, INPUT);
+  pinMode(PIN_BUTTON, INPUT);
+  pinMode(PIN_BEAM_OUTER, INPUT);
+  pinMode(PIN_BEAM_INNER, INPUT);
+  drive(PIN_BEAM_LED, LOW);
+  bleLines = xQueueCreate(8, 208);
+
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+  prefs.begin("birdsync");
+  loadConfig();
+  LittleFS.begin(true);
+  store.begin(rtcValid ? rtcNextSeq : prefs.getUInt("seq", 1));
+
+  if (rtc.begin() && !rtc.lostPower()) setClock(rtc.now().unixtime());
+  sht.begin();
+  bme.begin(0x76, &Wire);
+  bme.setSampling(Adafruit_BME280::MODE_FORCED);
+  light.begin(BH1750::ONE_TIME_HIGH_RES_MODE, 0x23, &Wire);
+  scale.begin(PIN_HX711_DT, PIN_HX711_SCK);
+  probes.begin();
+  for (int i = 0; i < 2; i++) {
+    if (!rtcValid) inaBank[i].begin();
+    soc[i].soc = rtcValid ? rtcSoc[i] : prefs.getFloat(i ? "soc_b" : "soc_a", -1);
+    if (!rtcValid) inaBank[i].charge_mah(rtcCharge[i]);
+  }
+  if (rtcValid) {
+    bs::Controller::State state;
+    memcpy(&state, rtcCtl, sizeof state);
+    ctl.restore(state);
+  }
+  piSerial.setPins(PIN_PI_RX, PIN_PI_TX);
+
+  readBatteries();
+  if (now() >= rtcNextSample) {
+    controlStep();  // sets the interval that matches the battery level
+    takeSample();
+    rtcNextSample = now() + proto.outputs.sensor_interval_s;
+    static const uint32_t SAVE_EVERY = 36;
+    if (proto.latest.seq % SAVE_EVERY == 0) {  // survive a full power loss
+      prefs.putUInt("seq", store.next());
+      prefs.putFloat("soc_a", soc[0].soc);
+      prefs.putFloat("soc_b", soc[1].soc);
+    }
+  }
+  controlStep();
+
+  // Short Bluetooth window on every wake-up; stay awake while somebody is using it.
+  startBle();
+  uint32_t opened = millis();
+  bool piUartOpen = false;
+  uint32_t lastTick = millis();
+  while (true) {
+    if (piPower.powered() && !piUartOpen) {
+      piSerial.begin(115200, SERIAL_8N1, PIN_PI_RX, PIN_PI_TX);
+      piUartOpen = true;
+    } else if (!piPower.powered() && piUartOpen) {
+      piSerial.end();  // never back-feed an unpowered Pi
+      pinMode(PIN_PI_TX, INPUT);
+      pinMode(PIN_PI_RX, INPUT);
+      piUartOpen = false;
+    }
+    serveLinks();
+    if (millis() - lastTick >= 1000) {
+      lastTick = millis();
+      readBatteries();
+      if (now() >= rtcNextSample) {
+        takeSample();
+        rtcNextSample = now() + proto.outputs.sensor_interval_s;
+      }
+      controlStep();
+    }
+    bool counting = proto.outputs.counter;
+    if (counting) {  // pulse the emitters, sample both receivers
+      digitalWrite(PIN_BEAM_LED, HIGH);
+      delayMicroseconds(150);
+      beams.update(digitalRead(PIN_BEAM_OUTER), digitalRead(PIN_BEAM_INNER));  // high = blocked
+      digitalWrite(PIN_BEAM_LED, LOW);
+    }
+    if (bleConnected && millis() - bleLastActivity > BLE_IDLE_TIMEOUT_S * 1000)
+      NimBLEDevice::getServer()->disconnect(0);
+    bool window = millis() - opened < static_cast<uint32_t>(ctl.cfg.ble_window_s) * 1000;
+    if (!window && !bleConnected && !piPower.powered() && !counting) break;
+    if (!window && !bleConnected && counting && !NimBLEDevice::getAdvertising()->isAdvertising() &&
+        millis() % (ctl.cfg.ble_period_s * 1000UL) < 20)
+      opened = millis(), NimBLEDevice::getAdvertising()->start();
+    if (!window && !bleConnected && piPower.powered() &&
+        !NimBLEDevice::getAdvertising()->isAdvertising())
+      NimBLEDevice::getAdvertising()->start();  // the Pi is up anyway: stay reachable
+    delay(counting ? 4 : 20);
+  }
+  goToSleep();
+}
+
+void loop() {}

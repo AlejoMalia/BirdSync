@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230.0mm" height="286.0mm" viewBox="0 0 230.0 286.0" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Liner: back — untreated plywood, thickness 4 mm, qty 1</text>
+<text x="8" y="17" font-size="3.6">Scale 1:1 — print at 100 %, check the 100 mm bar</text>
+<text x="8" y="23" font-size="3.6" fill="#a33">Printed version only. Score climbing lines under the entrance</text>
+<path d="M43.50,248.00 L186.50,248.00 L186.50,52.00 L43.50,52.00 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<circle cx="55.00" cy="112.00" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M53.80,112.00h2.4M55.00,110.80v2.4" stroke="#c00" stroke-width="0.18"/>
+<circle cx="175.00" cy="112.00" r="4.00" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M173.80,112.00h2.4M175.00,110.80v2.4" stroke="#c00" stroke-width="0.18"/>
+<text x="57.50" y="109.50" font-size="2.6" fill="#333">Ø8 (11.5, 136.0)</text>
+<text x="177.50" y="109.50" font-size="2.6" fill="#333">Ø8 (131.5, 136.0)</text>
+<path d="M43.5,256.0H186.5M43.5,254.0v4M186.5,254.0v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="115.0" y="261.0" font-size="4" text-anchor="middle" fill="#1565c0">143.0</text>
+<path d="M35.5,248.0V52.0M33.5,248.0h4M33.5,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(30.5,150.0) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">196.0</text>
+<path d="M8,278.0h100M8,276.0v4M108,276.0v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="279.5" font-size="4">100 mm</text></svg>

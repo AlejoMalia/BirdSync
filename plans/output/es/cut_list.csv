@@ -1,0 +1,16 @@
+Pieza,Ancho (mm),Alto (mm),Material,Cant.,Notas
+Lateral izquierdo,165.6,455.2,tablero de pino 15 mm,1,Borde superior inclinado: cortar a 25°
+Lateral derecho,165.6,455.2,tablero de pino 15 mm,1,Borde superior inclinado: cortar a 25°
+Trasera,135.6,455.2,tablero de pino 15 mm,1,Borde superior: bisel de 25° siguiendo el tejado
+Banda frontal fija,135.6,69.0,tablero de pino 15 mm,1,Borde superior: bisel de 25° siguiendo el tejado
+Panel frontal inferior,135.6,125.5,tablero de pino 15 mm,1,
+Puerta abatible,133.6,188.0,tablero de pino 15 mm,1,Redondea el borde superior delantero (radio 15 mm). Se bloquea con un tornillo desde el lateral derecho
+Base desmontable,135.6,135.6,tablero de pino 15 mm,1,Atornillada por debajo; sujeta la bandeja de electrónica
+Separador térmico,135.6,135.6,contrachapado sin tratar 4 mm,1,
+Separador de cámara de aire,135.6,12.0,tablero de pino 12 mm,2,"Dos listones, delante y detrás"
+Plataforma de la báscula,135.6,135.6,tablero de pino 15 mm,1,Agujeros de la célula de carga: avellanar por debajo
+Techo de cámara,135.6,135.6,contrachapado sin tratar 4 mm,1,"Cámara, 4 LED IR, micrófono y muesca para cables"
+Tejado,240.0,215.0,tablero de pino 15 mm,1,Haz un goterón bajo el borde delantero; pega el panel con silicona de exterior
+Forro: lateral,132.6,222.0,contrachapado sin tratar 4 mm,2,Solo versión impresa. Marca líneas para trepar bajo la entrada
+Forro: trasera,143.0,196.0,contrachapado sin tratar 4 mm,1,Solo versión impresa. Marca líneas para trepar bajo la entrada
+Forro: puerta,127.6,111.7,contrachapado sin tratar 4 mm,1,Solo versión impresa. Marca líneas para trepar bajo la entrada

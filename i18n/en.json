@@ -1,0 +1,526 @@
+{
+ "plans": {
+  "title": "BirdSync wooden version",
+  "scale": "Scale 1:1 — print at 100 %, check the 100 mm bar",
+  "bar": "100 mm",
+  "thick": "thickness {t} mm",
+  "qty": "qty {n}",
+  "cutlist": "Cut list",
+  "piece": "Piece",
+  "width": "Width (mm)",
+  "height": "Height (mm)",
+  "material": "Material",
+  "count": "Qty",
+  "notes": "Notes",
+  "pine": "pine board",
+  "ply": "untreated plywood",
+  "side_left": "Left side",
+  "side_right": "Right side",
+  "back": "Back",
+  "front_band": "Front fixed band",
+  "front_low": "Front lower panel",
+  "door": "Hinged door",
+  "base": "Removable base",
+  "divider": "Heat divider",
+  "spacer": "Air-gap spacer",
+  "deck": "Scale deck",
+  "ceiling": "Camera ceiling",
+  "roof": "Roof",
+  "liner_side": "Liner: side",
+  "liner_back": "Liner: back",
+  "liner_door": "Liner: door",
+  "n_slope": "Sloped top edge: cut at 25°",
+  "n_bevel": "Top edge: 25° bevel following the roof",
+  "n_door": "Round the top front edge (radius 15 mm). Lock with a screw through the right side",
+  "n_deck": "Load cell holes: countersink from below",
+  "n_ceiling": "Camera, 4 IR LEDs, microphone and cable notch",
+  "n_base": "Screwed from below; carries the electronics sled",
+  "n_roof": "Fit a drip groove under the front edge; glue the panel with outdoor silicone",
+  "n_liner": "Printed version only. Score climbing lines under the entrance",
+  "n_spacer": "Two strips, front and back"
+ },
+ "web": {
+  "tab_home": "Now",
+  "tab_history": "History",
+  "tab_gallery": "Gallery",
+  "tab_settings": "Energy & settings",
+  "password": "Password",
+  "sign_in": "Sign in",
+  "simulation": "Simulation",
+  "cameras": "Cameras",
+  "camera_on": "Turn camera on",
+  "camera_more": "10 more minutes",
+  "camera_off": "Turn off now",
+  "camera_idle": "Off, saving energy",
+  "live_view": "Live view",
+  "indoor": "Indoor",
+  "outdoor": "Outdoor",
+  "snapshot": "Take photo",
+  "record_audio": "Record 5 s of sound",
+  "motion": "Record when something moves",
+  "ir_light": "Infrared light",
+  "auto": "Auto",
+  "on": "On",
+  "off": "Off",
+  "batteries": "Batteries",
+  "bank": "Bank",
+  "supplying": "powering the house",
+  "charging": "charging",
+  "next_to_charge": "next to charge",
+  "standby": "in reserve",
+  "solar_now": "Solar now",
+  "sensor_every": "sensors every",
+  "reserve_note": "below the Saving threshold only sensors run",
+  "nest_temp": "Nest temperature",
+  "nest_humidity": "Nest humidity",
+  "outdoor_temp": "Outdoor temperature",
+  "weight": "Weight on the tray",
+  "light": "Light",
+  "energy_level": "Energy level",
+  "level_full": "Full",
+  "level_normal": "Normal",
+  "level_saving": "Saving",
+  "level_survival": "Survival",
+  "reason_ondemand": "On, at your request",
+  "reason_schedule": "On, scheduled",
+  "reason_fixed": "On, fixed mode",
+  "reason_heat": "On, warming with surplus sun",
+  "h24": "24 hours",
+  "d3": "3 days",
+  "d7": "7 days",
+  "export_csv": "Download CSV",
+  "temperature": "Temperature",
+  "humidity": "Humidity",
+  "solar_power": "Solar power",
+  "nest": "Nest",
+  "outdoors": "Outdoors",
+  "time": "Time",
+  "table": "Show as table",
+  "no_data": "No readings yet.",
+  "no_media": "Nothing recorded yet.",
+  "audio": "Sound",
+  "motion_clip": "movement",
+  "energy_settings": "How the house uses energy",
+  "save": "Save",
+  "saved": "Saved.",
+  "saved_gallery": "Saved to the gallery.",
+  "tare": "Set scale to zero",
+  "confirm_tare": "Set the scale to zero? Only do it with an empty, clean tray.",
+  "confirm_fixed": "Fixed mode uses far more energy and may not last on solar power alone. Continue?",
+  "estimate_title": "Expected battery life with these settings",
+  "wh_day": "Use per day",
+  "days_dark": "With no sun",
+  "days_winter": "Winter sun",
+  "days_summer": "Summer sun",
+  "days": "days",
+  "sun_covers": "Sun covers it",
+  "estimate_note": "Estimate from the current charge, not a measurement. On demand assumes 10 camera minutes a day.",
+  "mode_ondemand": "On demand",
+  "mode_scheduled": "Scheduled",
+  "mode_fixed": "Fixed (always on)",
+  "cfg_sensor_min": "Read sensors every",
+  "cfg_camera_mode": "Camera mode",
+  "cfg_session_min": "Minutes per request",
+  "cfg_windows": "Scheduled times",
+  "cfg_fixed_hours_normal": "Fixed mode hours a day at Normal level",
+  "cfg_ble_period_s": "Listen for Bluetooth every (s)",
+  "cfg_full_pct": "Full level above (%)",
+  "cfg_normal_pct": "Normal level from (%)",
+  "cfg_saving_pct": "Saving level from (%)",
+  "cfg_reserve_target": "Recharge the reserve bank up to (%)",
+  "cfg_nest_alert_c": "Heat alert in the nest (°C)",
+  "cfg_counter": "Entrance counter",
+  "cfg_heat": "Warm with surplus sun",
+  "cfg_heat_below_c": "Warm only below (°C outdoors)",
+  "help_sensor_min": "Longer saves energy.",
+  "help_camera_mode": "On demand is the saving choice.",
+  "help_session_min": "The camera turns itself off afterwards.",
+  "help_windows": "Used in scheduled mode, up to 4 ranges.",
+  "help_fixed_hours_normal": "At Full level there is no limit.",
+  "help_ble_period_s": "Longer saves energy but answers later.",
+  "help_full_pct": "Everything you set up is available.",
+  "help_normal_pct": "Below this, scheduled and fixed modes pause.",
+  "help_saving_pct": "Below this the reserve is untouchable.",
+  "help_reserve_target": "The bank not in use is charged first.",
+  "help_nest_alert_c": "Chicks suffer in overheated boxes.",
+  "help_counter": "Keeps the controller awake: uses more energy.",
+  "help_heat": "Gives only a few degrees at most. Off by default.",
+  "help_heat_below_c": "Needs Full level and sun.",
+  "alert_hot": "The nest is too hot. Open the summer vents and check the shade.",
+  "pi_off": "The camera session ended: on real hardware the Raspberry Pi is now shutting down.",
+  "err_generic": "Something went wrong",
+  "err_password": "Wrong password.",
+  "err_wait": "Too many attempts. Wait a minute.",
+  "err_battery_low": "Battery too low: the reserve is kept for the sensors.",
+  "err_camera_off": "The camera is off.",
+  "err_invalid": "Check the values: one of them is not valid.",
+  "err_device": "A device did not respond."
+ },
+ "ble": {
+  "title": "BirdSync Bluetooth control",
+  "intro": "Wakes the camera and reads the house without Wi-Fi. Needs Chrome or Edge on Android or a computer (not iPhone Safari). The first command asks for the pairing code.",
+  "connect": "Connect (may take up to 30 s)",
+  "connected": "Connected.",
+  "disconnected": "Not connected.",
+  "status": "Read status",
+  "camera_on": "Camera on",
+  "camera_off": "Camera off",
+  "sync_time": "Set the clock",
+  "wifi": "Send Wi-Fi details",
+  "ssid": "Network name",
+  "pass": "Network password",
+  "send": "Send",
+  "unsupported": "This browser has no Web Bluetooth.",
+  "wifi_note": "The house keeps them only until the Raspberry Pi reads them: turn the camera on afterwards."
+ },
+ "pdf": {
+  "title": "BirdSync — Assembly guide",
+  "subtitle": "Solar nest box with cameras, sensors, Wi-Fi and Bluetooth",
+  "status": "Design version 0.1. The model, drawings and software have been checked on a computer. Nothing has been printed, wired or tested outdoors yet.",
+  "page": "Page",
+  "contents": "Contents",
+  "s_how": "How the house works",
+  "s_safety": "Before you start: birds and safety",
+  "s_print": "3D printed parts",
+  "s_shop": "Components and hardware",
+  "s_wiring": "Electronics and wiring",
+  "s_assembly": "Assembly step by step",
+  "s_wood": "Wooden version",
+  "s_software": "Software and first start",
+  "s_energy": "Energy: saving by design",
+  "s_place": "Placing and maintaining the house",
+  "s_test": "First prototype test list",
+  "how_intro": "Two controllers share the work. A low-power ESP32 is always on watch; the Raspberry Pi Zero 2 W stays off until you need cameras or the web panel.",
+  "how_table": [
+   [
+    "",
+    "ESP32 (always on watch)",
+    "Raspberry Pi Zero 2 W (off by default)"
+   ],
+   [
+    "Does",
+    "sensors, clock, two batteries, switches, Bluetooth",
+    "cameras, sound, video, web panel over Wi-Fi"
+   ],
+   [
+    "Wakes",
+    "every 10 minutes (configurable) and briefly every 30 s for Bluetooth",
+    "on your request, on a schedule or in fixed mode"
+   ]
+  ],
+  "how_list": [
+   "Ask for the camera from your phone over Bluetooth. The box answers within about 30 s and the Pi then needs an estimated 30–45 s to boot.",
+   "Out of Bluetooth range, the Pi is reachable only during its scheduled times or in fixed mode.",
+   "The camera turns itself off when the session ends.",
+   "Layers from the ground up: electronics bay, thermal gap, weighing nest tray, nest chamber, camera ceiling, attic and solar roof."
+  ],
+  "cap_assembled": "Assembled house",
+  "cap_open": "Front door open for cleaning",
+  "cap_section": "Cut-away view",
+  "cap_exploded": "Exploded view",
+  "heat_note": "About warmth: with the Pi off there is almost no waste heat, and about 1 W can only add a few degrees. In summer heat is a danger: open the side shutters. An optional mode (off by default) runs the Pi on surplus sun when it is cold.",
+  "safety_list": [
+   "Install and modify the box only outside the breeding season (in Spain, put it up in autumn or winter). Never open an occupied nest; wild birds and their nests are protected by law.",
+   "Use untreated plywood inside. No paint, varnish or glue fumes in the nest chamber; let any silicone cure for several days before birds can enter.",
+   "No perch under the entrance: it helps predators.",
+   "Keep the box out of afternoon sun. Above 35 °C inside, chicks are at risk.",
+   "Batteries: use LiFePO4 with protection boards and a fuse on each. Never short, puncture or solder a cell. Never charge below 0 °C.",
+   "The battery switching circuit is a design that has not been built. Complete the bench tests before installing it.",
+   "The cameras may see only your own property. Do not point the outdoor camera at neighbours or public space, and mind privacy law before recording sound.",
+   "The web panel uses plain HTTP: keep it on your home network, never open it to the internet."
+  ],
+  "print_intro": "Files are in output/stl, already turned to their print position. The editable scene is output/blend/birdsync.blend. All parts fit a 220 × 220 × 250 mm printer.",
+  "print_settings": [
+   [
+    "Setting",
+    "Recommendation"
+   ],
+   [
+    "Material",
+    "ASA (best outdoors) or PETG. Not PLA. Light colour body, dark green roof and details"
+   ],
+   [
+    "Nozzle / layer",
+    "0.4 mm / 0.2 mm"
+   ],
+   [
+    "Walls",
+    "At least 4 perimeters"
+   ],
+   [
+    "Infill",
+    "20–30 % gyroid"
+   ],
+   [
+    "Supports",
+    "Check the slicer preview: needed under overhangs of the head, roof, door boss, pads and horizontal holes"
+   ],
+   [
+    "Fit",
+    "Print one joint (base lid) first and check the 0.3 mm clearance"
+   ]
+  ],
+  "parts_head": [
+   "View",
+   "Part (file name)",
+   "Size (mm)",
+   "Solid volume",
+   "Qty"
+  ],
+  "choose_one": "choose one",
+  "mass_note": "Solid volume of the set (one ring): {vol} cm³, about {kg} kg of ASA if printed solid. Sliced parts weigh less where infill is used.",
+  "ring_note": "Entrance rings: 28 mm for the smallest tits, 32 mm for great tit and sparrow, 35 mm only if the local species needs it. Sources differ by species: check advice for your area.",
+  "shop_intro": "Models are candidates chosen from their descriptions. Sizes marked in design/params.py as unverified must be measured before printing; adjust the numbers and run make again.",
+  "shop_head": [
+   "Qty",
+   "Item",
+   "Specification"
+  ],
+  "groups": {
+   "compute": "Computing",
+   "camera": "Cameras and sound",
+   "sensor": "Sensors",
+   "power": "Power",
+   "hardware": "Hardware and materials"
+  },
+  "power_intro": "Each battery bank has its own charger, fuse and current monitor. Only the solar input is switched between chargers, and ideal diodes stop current flowing from one bank into the other.",
+  "power_list": [
+   "Set both chargers to 3.65 V (LiFePO4 jumper) and measure before connecting a cell.",
+   "Wire each 10 kΩ NTC to its charger and fit the probe against its cell; fit one DS18B20 probe per cell.",
+   "Per bank: cell with protection → 3 A fuse → INA228 shunt → charger BAT and ideal diode input.",
+   "The LM66100 enable pin compares with its input voltage: use the transistor stage and verify that it really disconnects.",
+   "Auxiliary USB-C joins the solar input through its own blocking diode; never connect USB and panel directly together.",
+   "Put 1 kΩ in series on both serial lines between ESP32 and Pi.",
+   "Full procedure and bench test order: hardware/power_circuit.md."
+  ],
+  "pins_esp": "ESP32 pins",
+  "pins_pi": "Raspberry Pi pins (BCM numbering)",
+  "pins_head": [
+   "GPIO",
+   "Signal",
+   "Use"
+  ],
+  "i2c_title": "I2C addresses on the ESP32 bus",
+  "assembly_intro": "Orange marks what is added in each step. Do not connect the batteries until step 2 is wired and checked. Tighten screws gently: they bite into plastic.",
+  "steps": {
+   "sled": [
+    "Electronics sled",
+    "Fit the two cable glands in the base lid. Screw the battery tray to the lid from below with 4 M3 screws.",
+    "Lay the cells in their saddles and hold them with zip ties through the slots. Keep them disconnected.",
+    "Fix the chargers, current monitors, scale amplifier and 5 V converter with foam tape or zip ties. Add a fuse on each battery positive."
+   ],
+   "deck": [
+    "Upper deck",
+    "Screw the Pi Zero 2 W on its four standoffs (M2.5) and seat the ESP32 between the rails. Fix the clock and the 3.3 V converter with foam tape.",
+    "Screw the deck onto the four pillars. Wire it following the diagrams; run cables through the side openings.",
+    "Run the bench tests and flash the firmware now, while everything is accessible."
+   ],
+   "bay": [
+    "Electronics bay",
+    "Mount the power switch and the capped USB-C inlet; seal them.",
+    "Put the outdoor sensor in the shield, pass its wires through the left wall and screw the shield on.",
+    "Slide the sled in from below, lay the gasket cord and close with 4 M3 screws into the corner posts."
+   ],
+   "thermal": [
+    "Thermal module",
+    "Pass the load cell wires down through the hole in the deck and floor.",
+    "Fit both side shutters with 2 screws each, loose enough to slide. Slid fully back = open (summer); forward = closed (winter).",
+    "Do the scale step below on the bench first, then set the module on the bay and fix it with 4 side screws."
+   ],
+   "scale": [
+    "Scale and nest tray",
+    "Bolt the load cell to the raised pad, driving the screws from below through the two access holes. The arrow on the cell points towards the load direction (down at the free end).",
+    "Bolt the nest tray onto the free end from above. It must not touch any wall: press it and check that it springs back.",
+    "Insert the tray through the open door when the nest module is in place."
+   ],
+   "nest": [
+    "Nest chamber",
+    "Set the module on the thermal module and fix it with the side and back screws.",
+    "Fit the plywood liner: two sides and back (drill the two recesses for the bracket nuts). Roughen or score it below the entrance.",
+    "Fix the cable guard over the rear wall hole with two M2 screws or neutral silicone."
+   ],
+   "door": [
+    "Door and entrance",
+    "Push the 3 mm IR emitter and receiver pairs into the side pockets of the door boss; leave a soft cable loop beside the pivot.",
+    "Slide in the chosen entrance ring and fix it with 2 screws. Add the door liner.",
+    "Hang the door with one M3 screw through each side wall as pivots. It opens to about 70°. Lock it with one more M3 screw through the right side."
+   ],
+   "outdoor_camera": [
+    "Outdoor camera",
+    "Screw the USB camera board inside the hood and glue a clear disc over the light-sensor hole, with the BH1750 under it.",
+    "Pass the cables through the front band and screw the hood on. Seal the top edge."
+   ],
+   "ceiling": [
+    "Camera ceiling",
+    "Screw the Camera Module 3 on its standoffs, lens down through the window. Push the four 940 nm LEDs into their holes and fix the microphone above its holes.",
+    "Fix the nest sensor (SHT41) under the rear of the plate, away from the LEDs.",
+    "Lead the cables through the rear slot, behind the guard and out of the rear wall. Rest the plate on the spigot of the nest module."
+   ],
+   "roof": [
+    "Head and solar roof",
+    "Overlap the two roof halves and screw them to the four posts of the head. Pass the panel wires through the hole.",
+    "Bed the panel in the frame with neutral outdoor silicone, leaving the drain gaps at the lower edge free.",
+    "Set the head on the nest module in the direction that faces the panel towards the south, then fix it with 4 screws. Check the panel voltage."
+   ],
+   "mounting": [
+    "Back channel and brackets",
+    "Lay the cables in the back channel and screw both halves on.",
+    "Bolt the two brackets to the back with M3 screws and nuts.",
+    "Fix the brackets to a wall with screws, or to a trunk with soft straps. Never nail into a tree."
+   ]
+  },
+  "wood_intro": "The same inside space in 15 mm pine, so the printed sled, deck, tray, rings, hood and mounts can be reused. Full-size drawings: plans/output/en (SVG, print at 100 %) and plans/output/dxf (CNC or laser). This version has no separate head: the camera ceiling sits inside the walls and the roof closes the top.",
+  "wood_steps": [
+   "Cut all pieces, drill the holes and cut the 25° bevels. Round the top front edge of the door.",
+   "Screw the back between the two sides, flush with their rear edge. Add the front fixed band and the front lower panel, flush with the front.",
+   "Fix inside, from the bottom up: heat divider at {divider} mm above the ground, the two spacers, then the scale deck with its top face at {deck} mm. Mount the load cell as in the printed version.",
+   "Hang the door on two pivot screws through the sides and add the locking screw on the right.",
+   "Rest the camera ceiling on two small battens with its top at {ceiling} mm, then screw on the roof.",
+   "Screw the base from below with the electronics sled on it. The plywood heat divider, deck vents and side holes provide the air path.",
+   "Use only screws and exterior wood glue away from the nest chamber. Leave the inside unpainted; oil or water-based paint outside only."
+  ],
+  "liner_title": "Plywood liner for the printed version",
+  "sw_pi": "Raspberry Pi",
+  "sw_pi_list": [
+   "Write Raspberry Pi OS Lite (64-bit) to the card with Raspberry Pi Imager; set user, Wi-Fi and SSH there.",
+   "Copy the repository to the Pi and read software/install.sh before running it: bash software/install.sh",
+   "Reboot. The first web password is in software/data/first-password.txt: note it and delete the file.",
+   "Open http://<name-of-your-pi>.local:8080 while the Pi is awake."
+  ],
+  "sw_esp": "ESP32 firmware",
+  "sw_esp_list": [
+   "Install PlatformIO and run in the firmware folder: pio run -t upload",
+   "Open the serial console (pio device monitor) once: it prints the 6-digit Bluetooth pairing code. Keep it.",
+   "Open software/ble/control.html in Chrome or Edge to wake the camera, set the clock and send Wi-Fi details.",
+   "Calibrate: set the scale to zero in the panel with an empty tray. The grams factor is in firmware/src/main.cpp (scale_f).",
+   "The firmware compiles for the board but has not been tested on it."
+  ],
+  "sw_try": "Try it now without hardware (the real power logic runs on your computer): make demo",
+  "cap_panel": "Web panel: English by default, Spanish from the language menu.",
+  "energy_intro": "Out of the box everything optional is off: sensors every 10 minutes, no camera, no infrared, no sound, no entrance counter.",
+  "modes": [
+   [
+    "Camera mode",
+    "Behaviour"
+   ],
+   [
+    "On demand (default)",
+    "On only when you ask, for 5 minutes (up to 30)"
+   ],
+   [
+    "Scheduled",
+    "Up to 4 daily time ranges; pauses below Normal level"
+   ],
+   [
+    "Fixed",
+    "Always on at Full level; limited to 4 h a day at Normal; pauses below"
+   ]
+  ],
+  "levels": [
+   [
+    "Level",
+    "Charge",
+    "What happens"
+   ],
+   [
+    "Full",
+    "above 70 %",
+    "Everything you set up"
+   ],
+   [
+    "Normal",
+    "40–70 %",
+    "On demand; fixed mode limited by hours"
+   ],
+   [
+    "Saving",
+    "20–40 %",
+    "Manual only, 3 minutes; sensors every 15 min or more"
+   ],
+   [
+    "Survival",
+    "below 20 %",
+    "Sensors every 30 min; the reserve is untouchable"
+   ]
+  ],
+  "sharing": [
+   "The fuller bank powers the house; it switches only when the other is 15 points higher or it drops below 10 %.",
+   "Solar charges the resting bank first, up to the reserve target, then the working one.",
+   "No charging below 1 °C or above 45 °C; it resumes above 4 °C and below 42 °C.",
+   "Charge is estimated by counting current, with correction when full or empty."
+  ],
+  "place_list": [
+   "Height 2–4 m, entrance facing between north and east, tilted slightly forward, with a clear flight path and out of reach of cats.",
+   "Turn only the head so that the panel faces south. Shade on the panel cuts energy sharply.",
+   "One box per tit territory; leave several metres between boxes of the same type.",
+   "Range: check that your phone connects by Bluetooth and the Wi-Fi reaches the spot before fixing the box."
+  ],
+  "care_table": [
+   [
+    "When",
+    "Task"
+   ],
+   [
+    "Autumn, after breeding",
+    "Remove the old nest, brush the tray, rinse with boiling water, let dry. Set the scale to zero"
+   ],
+   [
+    "Autumn",
+    "Close the shutters; check gaskets, screws, straps (loosen them as the tree grows)"
+   ],
+   [
+    "Late winter",
+    "Clean the panel and camera windows; test cameras and sensors; check battery levels"
+   ],
+   [
+    "Late spring",
+    "Open the shutters before the heat"
+   ],
+   [
+    "Breeding season",
+    "Do not open or touch the box; watch through the panel"
+   ],
+   [
+    "Yearly",
+    "Inspect cells, fuses and cable glands for corrosion or swelling"
+   ]
+  ],
+  "test_list": [
+   "Every part prints and the joints, tray, door and shutters move freely.",
+   "Real component sizes match design/params.py.",
+   "Battery circuit passes the six bench tests.",
+   "Measured current in deep sleep, sensor wake, Bluetooth window and Pi use replaces the estimates in energy_model.py.",
+   "Firmware compiles, sleeps, wakes, pairs by Bluetooth and shuts the Pi down cleanly.",
+   "Both cameras, infrared light, microphone, scale and entrance counter work.",
+   "Hose test: no water in the electronics bay.",
+   "Sunny day: nest temperature stays below 35 °C with shutters open.",
+   "One week outdoors before the breeding season."
+  ]
+ },
+ "parts": {
+  "base_lid": "Base lid",
+  "battery_tray": "Battery tray",
+  "electronics_deck": "Upper electronics deck",
+  "electronics_bay": "Electronics bay",
+  "sensor_shield": "Outdoor sensor shield",
+  "thermal_module": "Thermal module and scale deck",
+  "vent_shutter_left": "Left vent shutter",
+  "vent_shutter_right": "Right vent shutter",
+  "nest_tray": "Weighing nest tray",
+  "nest_module": "Nest chamber",
+  "door": "Hinged front door",
+  "entrance_ring_28": "Entrance ring 28 mm",
+  "entrance_ring_32": "Entrance ring 32 mm",
+  "entrance_ring_35": "Entrance ring 35 mm",
+  "cable_guard": "Cable guard",
+  "camera_hood": "Outdoor camera hood",
+  "ceiling_plate": "Camera ceiling plate",
+  "head": "Head (attic)",
+  "roof_left": "Roof, left half",
+  "roof_right": "Roof, right half",
+  "cable_channel_lower": "Back channel, lower",
+  "cable_channel_upper": "Back channel, upper",
+  "wall_bracket_lower": "Wall bracket, lower",
+  "wall_bracket_upper": "Wall bracket, upper"
+ }
+}

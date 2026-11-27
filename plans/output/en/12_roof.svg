@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.0mm" height="305.0mm" viewBox="0 0 300.0 305.0" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="10" font-size="5" font-weight="bold">Roof — pine board, thickness 15 mm, qty 1</text>
+<text x="8" y="17" font-size="3.6">Scale 1:1 — print at 100 %, check the 100 mm bar</text>
+<text x="8" y="23" font-size="3.6" fill="#a33">Fit a drip groove under the front edge; glue the panel with outdoor silicone</text>
+<path d="M30.00,267.00 L270.00,267.00 L270.00,52.00 L30.00,52.00 Z" fill="#f6ead8" stroke="black" stroke-width="0.35"/>
+<circle cx="132.00" cy="119.50" r="4.50" fill="white" stroke="black" stroke-width="0.3"/>
+<path d="M130.80,119.50h2.4M132.00,118.30v2.4" stroke="#c00" stroke-width="0.18"/>
+<text x="134.50" y="117.00" font-size="2.6" fill="#333">Ø9 (102.0, 147.5)</text>
+<path d="M30.0,275.0H270.0M30.0,273.0v4M270.0,273.0v4" stroke="#1565c0" stroke-width="0.25"/>
+<text x="150.0" y="280.0" font-size="4" text-anchor="middle" fill="#1565c0">240.0</text>
+<path d="M22.0,267.0V52.0M20.0,267.0h4M20.0,52.0h4" stroke="#1565c0" stroke-width="0.25"/>
+<text transform="translate(17.0,159.5) rotate(-90)" font-size="4" text-anchor="middle" fill="#1565c0">215.0</text>
+<path d="M8,297.0h100M8,295.0v4M108,295.0v4" stroke="black" stroke-width="0.4"/>
+<text x="112" y="298.5" font-size="4">100 mm</text></svg>
