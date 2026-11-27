@@ -1,6 +1,6 @@
 # BirdSync
 
-<p align="center"><img src="docs/images/banner.jpg" alt="BirdSync — Intelligent Nest Monitoring" width="100%"></p>
+<p align="center"><img src="docs/images/banner-v2.jpg" alt="BirdSync — Intelligent Nest Monitoring" width="100%"></p>
 
 <p align="center"><a href="README.es.md">Español</a></p>
 
