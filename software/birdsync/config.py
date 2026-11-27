@@ -25,6 +25,8 @@ class Settings:
     hotspot_password: str = ""      # empty: the fallback access point stays off
     simulate: bool = False
     media_limit_mb: int = 2000
+    species_model: str = ""         # TensorFlow Lite file; empty: no picture guesses
+    species_labels: str = ""
 
 
 def load(path: Path = None, **overrides) -> Settings:

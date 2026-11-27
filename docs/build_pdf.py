@@ -31,6 +31,7 @@ for sub in ("design", "hardware", "software"):
 import energy  # noqa: E402
 import params as P  # noqa: E402
 import pins  # noqa: E402
+from birdsync import vision  # noqa: E402
 
 # plans/generate.py shares its file name with hardware/generate.py: load by path
 _spec = importlib.util.spec_from_file_location("wood_plans", ROOT / "plans" / "generate.py")
@@ -271,6 +272,21 @@ def build(lang):
     md = energy.markdown(lang).splitlines()
     story += [p(md[0].lstrip("# "), H2), p(md[2]),
               table(energy.table(lang), [0.40, 0.12, 0.16, 0.16, 0.16])]
+
+    section("s_smart")
+    story.append(p(T["smart_intro"]))
+    story += bullets(T["smart_list"])
+    story += [p(T["smart_phase_title"], H2), table(T["smart_phases"], [0.24, 0.40, 0.36])]
+    web = texts["web"]
+    rows = [T["smart_alert_head"]]
+    rows += [[web[f"alert_{k}"], T["smart_alerts"][k], web[f"advice_{k}"]] for k in T["smart_alerts"]]
+    story += [p(T["smart_alert_title"], H2), table(rows, [0.26, 0.38, 0.36])]
+    rows = [T["smart_species_head"]]
+    for s in vision.species_table():
+        rows.append([s[lang], f"{s['mean']:g}", f"≥ {s['hole']}", f"{s['season'][0]}–{s['season'][1]}",
+                     f"{s['incubation'][0]}–{s['incubation'][1]}", f"{s['nestling'][0]}–{s['nestling'][1]}"])
+    story += [p(T["smart_species_title"], H2), table(rows, [0.30, 0.13, 0.13, 0.13, 0.15, 0.16]),
+              p(T["smart_species_note"], SMALL)]
 
     section("s_place")
     story += bullets(T["place_list"])

@@ -9,7 +9,7 @@ namespace bs {
 
 enum class Level { Survival = 0, Saving, Normal, Full };
 enum class CameraMode { OnDemand = 0, Scheduled, Fixed };
-enum class Reason { None = 0, OnDemand, Schedule, Fixed, Heat };
+enum class Reason { None = 0, OnDemand, Schedule, Fixed, Heat, Identify };
 enum class CameraResult { Ok, BatteryTooLow, BadRequest };
 
 const char *name(Level);
@@ -39,6 +39,14 @@ struct Config {
   int heat_below_c = 5;
   int nest_alert_c = 35;
   int tz_min = 0;  // local time offset from UTC
+  // smart behaviour
+  bool activity = true;   // read the scale on every wake-up to detect visits
+  int bird_min_g = 5;     // weight step that counts as a bird
+  int species = -2;       // -2 automatic, -1 generic, otherwise index in SPECIES
+  int hole_mm = 32;       // entrance ring fitted
+  bool south = false;     // southern hemisphere: seasons shift six months
+  bool adapt = true;      // regulate sensors and alerts by species and season
+  int id_photos = 0;      // photo sessions a day to identify the resident (0 = off)
 
   // Returns false (and changes nothing) for unknown keys or invalid values.
   bool set(const std::string &key, const std::string &value);
@@ -60,7 +68,15 @@ struct SocEstimator {
   float update(float delta_mah, float volts, float current_ma);
 };
 
+// What the species and season logic asks of the controller.
+struct Advice {
+  int sensor_min = 0;   // 0: keep the user's interval
+  float hot_c = 0;      // 0: keep the user's heat alert
+  bool want_photo = false;
+};
+
 struct Inputs {
+  Advice advice;
   Bank bank[2];
   float solar_w = 0;
   float nest_c = 20;
@@ -99,6 +115,9 @@ class Controller {
     uint32_t fixed_used_s = 0;
     bool fixed_running = false;
     bool blocked[2] = {false, false};
+    uint32_t id_end = 0;
+    uint32_t id_last = 0;
+    int id_count = 0;
   };
   State save() const;
   void restore(const State &);
@@ -114,6 +133,9 @@ class Controller {
   uint32_t fixed_used_s_ = 0;
   bool fixed_running_ = false;
   bool blocked_[2] = {false, false};
+  uint32_t id_end_ = 0;
+  uint32_t id_last_ = 0;
+  int id_count_ = 0;
 
   void update_level(float total);
   int max_session_min() const;
@@ -155,6 +177,9 @@ struct Sample {
   float nest_c = 0, nest_rh = 0, out_c = 0, out_rh = 0, hpa = 0, lux = 0;
   float weight_g = 0, soc_a = 0, soc_b = 0, solar_w = 0;
   int32_t entries = 0, exits = 0;
+  int32_t visits = 0, present_s = 0;  // seen by the scale since the previous sample
+  float bird_g = 0;                   // weight of the last visitor in that time
+  uint32_t alerts = 0;                // bit per Alert
   std::string line() const;  // "D seq=.. t=.. ..."
 };
 
@@ -176,12 +201,15 @@ class RamStore : public SampleStore {
   std::vector<Sample> data_;
 };
 
+class Smart;  // smart.h
+
 // Text protocol shared by Bluetooth, the Pi serial link and the simulator.
 // Each request is one line. A reply is any number of "D ..." lines followed by
 // exactly one "OK ..." or "ERR ..." line.
 class Protocol {
  public:
-  Protocol(Controller &c, PiPower &p, SampleStore &s) : ctl_(c), pi_(p), store_(s) {}
+  Protocol(Controller &c, PiPower &p, SampleStore &s, Smart &m)
+      : ctl_(c), pi_(p), store_(s), smart_(m) {}
 
   std::string handle(const std::string &line, uint32_t now);
 
@@ -199,8 +227,12 @@ class Protocol {
   Controller &ctl_;
   PiPower &pi_;
   SampleStore &store_;
+  Smart &smart_;
   std::string wifi_ssid_, wifi_pass_;  // base64, kept only until the Pi reads them
   std::string status(uint32_t now) const;
+  std::string activity() const;
+  std::string profile() const;
+  std::string alerts() const;
 };
 
 }  // namespace bs

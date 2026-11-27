@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs BirdSync on Raspberry Pi OS Lite (64-bit). Run from the repository:
-#   bash software/install.sh
+#   bash software/install.sh [--with-bird-model]
+# --with-bird-model also downloads a bird classifier (about 4 MB, from the
+# google-coral/test_data repository on GitHub) and the library that runs it.
 # It changes boot settings and adds a limited sudo rule; read it first.
 # Not yet tested on hardware.
 set -euo pipefail
@@ -43,5 +45,18 @@ sed -e "s|@USER@|$USER_NAME|g" -e "s|@REPO@|$REPO|g" "$REPO/software/systemd/bir
   sudo tee /etc/systemd/system/birdsync.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable birdsync.service
+
+if [ "${1:-}" = "--with-bird-model" ]; then
+  MODEL_DIR="$HOME/birdsync-model"
+  SOURCE=https://raw.githubusercontent.com/google-coral/test_data/master
+  mkdir -p "$MODEL_DIR"
+  curl -fL "$SOURCE/mobilenet_v2_1.0_224_inat_bird_quant.tflite" -o "$MODEL_DIR/birds.tflite"
+  curl -fL "$SOURCE/inat_bird_labels.txt" -o "$MODEL_DIR/labels.txt"
+  sudo apt-get install -y python3-numpy python3-pip
+  pip3 install --user --break-system-packages ai-edge-litert
+  for line in "species_model = \"$MODEL_DIR/birds.tflite\"" "species_labels = \"$MODEL_DIR/labels.txt\""; do
+    grep -qxF "$line" "$REPO/config.toml" || echo "$line" >> "$REPO/config.toml"
+  done
+fi
 
 echo "Done. Reboot, then read the web password in $REPO/software/data/first-password.txt"

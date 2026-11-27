@@ -4,5 +4,8 @@
 # outdoor_device = ""      # empty: first USB camera found
 # audio_device = "default"
 # media_limit_mb = 2000
+# Picture-based species guesses (both needed; see install.sh --with-bird-model).
+# species_model = "/home/pi/birdsync-model/birds.tflite"
+# species_labels = "/home/pi/birdsync-model/labels.txt"
 # Set 8 or more characters to open an access point when no known Wi-Fi is found.
 # hotspot_password = ""

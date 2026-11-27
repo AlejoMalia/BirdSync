@@ -10,6 +10,8 @@ NAMES = {
     "default": ("Default (10 min sensors, 10 min camera)", "Por defecto (sensores 10 min, cámara 10 min)"),
     "sensors_only": ("Sensors only", "Solo sensores"),
     "sensors_5min": ("Sensors every 5 min", "Sensores cada 5 min"),
+    "breeding": ("Breeding: 5 min sensors, 2 identification photos",
+                 "Cría: sensores 5 min, 2 fotos de identificación"),
     "one_hour_camera": ("Camera 1 h a day", "Cámara 1 h al día"),
     "with_counter": ("Entrance counter on", "Contador de entrada activo"),
     "fixed_4h": ("Camera fixed 4 h", "Cámara fija 4 h"),

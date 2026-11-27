@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "software"), str(ROOT / "design"), str(ROOT / "hardware")]
 
-from birdsync import config, devices, energy_model, wifi            # noqa: E402
+from birdsync import config, devices, energy_model, vision, wifi    # noqa: E402
 from birdsync.link import LinkError, SimLink, parse_pairs           # noqa: E402
 from birdsync.media import Gallery, MotionDetector                  # noqa: E402
 from birdsync.service import Service                                # noqa: E402
@@ -52,9 +52,20 @@ def test_every_panel_text_exists():
     used = set(re.findall(r'data-i18n="(\w+)"', html))
     used |= set(re.findall(r"\bt\('([a-z0-9_]+[a-z0-9])'\)", js))
     fields = re.findall(r"^  \['(\w+)', '(?:select|number|text|check)'", js, re.M)
+    species = [s["code"] for s in vision.species_table()]
+    assert all(f"'{code}'" in js for code in species)
+    used |= {f"species_{x}" for x in species + ["auto", "generic"]}
+    used |= {f"hemisphere_{x}" for x in ("north", "south")}
+    cpp = (ROOT / "firmware" / "lib" / "core" / "smart.cpp").read_text()
+    alerts = re.findall(r'"(\w+)"', cpp.split("const char *name(Alert a)")[1].split("};")[0])
+    phases = re.findall(r'"(\w+)"', cpp.split("const char *name(Phase p)")[1].split("};")[0])
+    assert len(alerts) == 11 and len(phases) == 7
+    used |= {f"{p}_{a}" for p in ("alert", "advice") for a in alerts}
+    used |= {f"phase_{x}" for x in phases}
     used |= {f"cfg_{f}" for f in fields} | {f"help_{f}" for f in fields}
     used |= {f"level_{x}" for x in ("full", "normal", "saving", "survival")}
-    used |= {f"reason_{x}" for x in ("ondemand", "schedule", "fixed", "heat")}
+    used |= {f"reason_{x}" for x in ("ondemand", "schedule", "fixed", "heat",
+                                    "identify")}
     used |= {f"mode_{x}" for x in ("ondemand", "scheduled", "fixed")}
     assert not used - en, used - en
     template = (ROOT / "software" / "ble" / "control.template.html").read_text()
@@ -242,3 +253,60 @@ def test_log_download_resumes(tmp_path):
     with pytest.raises(LinkError):
         link.request("NOPE")
     service.stop()
+
+
+def test_activity_resident_and_alerts_reach_the_panel(running):
+    service, base = running
+    c = Client(base)
+    c.call("/api/login", {"password": PASSWORD})
+    service.link.request("SIM bird 18.6")
+    service.link.request("ADVANCE 86400")
+    service.sync()
+    status = c.call("/api/status")[1]
+    assert status["profile"]["resident"] == "great_tit"
+    assert status["profile"]["weights"] >= 8
+    assert 17.5 < status["profile"]["median_g"] < 19.7
+    assert sum(r["visits"] or 0 for r in c.call("/api/history?hours=48")[1]) > 5
+    assert isinstance(status["alerts"], list)
+    assert c.call("/api/config", {"species": "blue_tit", "id_photos": "2"})[0] == 200
+    service.sync()
+    assert service.profile["resident"] == "blue_tit"
+    assert c.call("/api/config", {"species": "dodo"})[0] == 400
+    assert c.call("/api/config", {"species": "auto"})[0] == 200
+    assert c.call("/api/resident/reset", {})[0] == 200
+    assert service.profile["weights"] == 0
+
+
+def test_picture_guesses_become_votes(running):
+    service, _ = running
+    service.link.request("SPECIES RESET")
+    service.camera_on(5)
+    for _ in range(8):
+        service._looked = 0
+        service.look()
+    service.sync()
+    assert service.profile["votes"] >= 3
+    assert service.profile["resident"] == "great_tit"
+
+
+def test_classifier_labels_are_matched_by_scientific_name():
+    labels = ["Haemorhous cassinii (Cassin's Finch)", "Parus major (Great Tit)",
+              "Cyanistes caeruleus (Eurasian Blue Tit)", "background"]
+    assert vision.match_labels(labels, vision.species_table()) == {1: "great_tit",
+                                                                   2: "blue_tit"}
+    assert vision.load(config.Settings()) is None      # no model, no guesses
+
+
+def test_old_databases_are_upgraded(tmp_path):
+    import sqlite3
+    from birdsync.storage import Storage
+    db = sqlite3.connect(tmp_path / "old.db")
+    db.execute("CREATE TABLE samples (seq INTEGER, t INTEGER, nest_c REAL, PRIMARY KEY (seq, t))")
+    db.execute("INSERT INTO samples VALUES (1, 100, 20)")
+    db.commit()
+    db.close()
+    store = Storage(tmp_path / "old.db")
+    store.add([{"seq": 2, "t": 200, "visits": 3}])
+    rows = store.history(0)
+    assert rows[0]["visits"] is None and rows[1]["visits"] == 3
+    assert store.history(0, 1)[0]["visits"] == 3      # thinning keeps the sum

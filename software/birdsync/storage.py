@@ -4,7 +4,8 @@ import threading
 from pathlib import Path
 
 FIELDS = ["seq", "t", "nest_c", "nest_rh", "out_c", "out_rh", "hpa", "lux", "weight_g",
-          "soc_a", "soc_b", "solar_w", "entries", "exits"]
+          "soc_a", "soc_b", "solar_w", "entries", "exits", "visits", "present_s", "bird_g",
+          "alerts"]
 
 
 class Storage:
@@ -17,6 +18,11 @@ class Storage:
             self._db.execute(f"CREATE TABLE IF NOT EXISTS samples (seq INTEGER, t INTEGER, "
                              f"{cols}, PRIMARY KEY (seq, t))")
             self._db.execute("CREATE INDEX IF NOT EXISTS by_time ON samples (t)")
+            # databases written by an older version gain the new columns
+            have = {r[1] for r in self._db.execute("PRAGMA table_info(samples)")}
+            for field in FIELDS:
+                if field not in have:
+                    self._db.execute(f"ALTER TABLE samples ADD COLUMN {field} REAL")
 
     def add(self, rows):
         sql = (f"INSERT OR IGNORE INTO samples ({', '.join(FIELDS)}) "
@@ -37,7 +43,16 @@ class Storage:
                 f"SELECT {', '.join(FIELDS)} FROM samples WHERE t >= ? ORDER BY t", (since,))
             rows = cur.fetchall()
         step = max(1, -(-len(rows) // limit))
-        return [dict(zip(FIELDS, r)) for r in rows[::step]]
+        out = []
+        for i in range(0, len(rows), step):
+            group = [dict(zip(FIELDS, r)) for r in rows[i:i + step]]
+            row = group[0]
+            if step > 1:    # thinning must not lose activity counts
+                for key in ("entries", "exits", "visits", "present_s"):
+                    values = [g[key] for g in group if g[key] is not None]
+                    row[key] = sum(values) if values else None
+            out.append(row)
+        return out
 
     def csv(self) -> str:
         lines = [",".join(FIELDS)]

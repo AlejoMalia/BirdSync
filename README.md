@@ -2,11 +2,11 @@
 
 <p align="center"><img src="docs/images/banner-v2.jpg" alt="BirdSync — Intelligent Nest Monitoring" width="100%"></p>
 
-<p align="center"><a href="README.es.md">Español</a></p>
+<p align="left">🇪🇸 <a href="README.es.md">Spanish version · Versión en español</a></p>
 
 **A solar-powered smart nest box for small birds: two cameras, sensors, a weighing nest, Wi-Fi and Bluetooth — and it saves energy by default.**
 
-[360°](#360-view) · [Features](#features) · [Architecture](#architecture) · [Energy](#energy) · [Panel](#web-panel) · [Build it](#build-it) · [Try it](#try-it-without-hardware) · [Status](#project-status)
+[360°](#360-view) · [Features](#features) · [Smart behaviour](#smart-behaviour) · [Assembly plan](#assembly-plan-a3) · [Architecture](#architecture) · [Energy](#energy) · [Panel](#web-panel) · [Build it](#build-it) · [Try it](#try-it-without-hardware) · [Status](#project-status)
 
 > **Design version 0.1.** The model, drawings, control logic and web panel are checked on a computer and the ESP32 firmware compiles. Nothing has been printed, wired or tested outdoors.
 
@@ -35,7 +35,7 @@
 <tr>
 <td width="33%" valign="top"><b>🔋 Saving by default</b><br>Out of the box only the sensors run, every 10 minutes. Cameras, infrared, sound and counter start off.</td>
 <td width="33%" valign="top"><b>📷 Two cameras</b><br>Night-capable wide camera looking down on the nest, plus a small camera watching the entrance.</td>
-<td width="33%" valign="top"><b>⚖️ Weighing nest</b><br>The nest tray rests on a load cell.</td>
+<td width="33%" valign="top"><b>⚖️ Bird activity detection</b><br>The nest tray rests on a load cell: arrivals, time at home and visitor weight.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><b>🌡️ Sensors</b><br>Nest and outdoor temperature and humidity, pressure, light, optional in/out counter.</td>
@@ -47,7 +47,48 @@
 <td width="33%" valign="top"><b>🛠️ Printable or wooden</b><br>24 STL parts for a 220 × 220 × 250 mm printer, or 1:1 plans in 15 mm pine.</td>
 <td width="33%" valign="top"><b>🌍 English and Spanish</b><br>Guide, plans, panel and Bluetooth page.</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><b>🚨 Environmental intelligence</b><br>Heat, cold, damp, falling pressure, unusual readings, failed sensors and intruders raise alerts.</td>
+<td width="33%" valign="top"><b>🐦 Knows its resident</b><br>Estimates the species from weight and, with an optional model, from pictures.</td>
+<td width="33%" valign="top"><b>📅 Follows the season</b><br>Sensor rhythm and alerts change with the species and the breeding phase.</td>
+</tr>
 </table>
+
+## Smart behaviour
+
+All of it runs on the low-power ESP32, with the Raspberry Pi off (except picture guesses).
+
+```mermaid
+flowchart LR
+    SCALE["Nest scale, every 30 s"] --> ACT["Visits · weight · time at home"]
+    ACT --> SP["Species estimate"]
+    PIC["Pictures (optional model)"] --> SP
+    ACT --> PH["Breeding phase"]
+    CAL["Calendar"] --> PH
+    SP --> REG["Self-regulation: sensor rhythm, heat limit"]
+    PH --> REG
+    ENV["Temperature · humidity · pressure"] --> AL["Alerts"]
+    ACT --> AL
+    REG --> AL
+```
+
+**Bird activity.** A weight step of 5 g or more over the empty nest is a bird. The empty-nest weight follows slowly as material and chicks add up. Visits shorter than 30 s can be missed; the optional beam counter catches every passage.
+
+| Phase | Recognised by | What the house does |
+|---|---|---|
+| Still observing | first day | your settings |
+| Empty | days without visits | sensors every 30 min or more |
+| Night shelter | sleeps there, away by day | sensors every 20 min or more |
+| Visits and nest building | visits in season | your settings |
+| Incubating | two days and nights mostly sitting | sensors every 5 min, species heat limit |
+| Chicks in the nest | two days of many short visits | same, plus cold-nest alert |
+| Chicks have left | two days without visits | your settings, then empty |
+
+**Alerts:** nest too hot · cold nest with chicks · temperature rising fast · damp nest · pressure falling fast · frost · heat wave · unusual for this hour (learned) · sensor failure · no parent for hours · heavy visitor. Shown in the web panel and over Bluetooth; there are no push notifications.
+
+**Species:** blue, coal, crested and great tit, pied flycatcher, tree and house sparrow, nuthatch ([values and sources](hardware/species.md)). It decides from 8 visits and only with 70 % confidence; small tits weigh too much alike to be told apart by weight, so pick the species in the panel or add pictures.
+
+**Pictures (optional):** `bash software/install.sh --with-bird-model` downloads Google's iNaturalist bird classifier (it does not know the crested tit). It learnt from daylight photographs, so expect poor results at night. Identification photos start at 0 a day.
 
 ## Architecture
 
@@ -93,11 +134,12 @@ Planning figures, not measurements: 38.4 Wh of battery, about 11.7 Wh of winter 
 
 | Use | Wh/day | Days with no sun | Sustained by winter sun |
 |---|---:|---:|:--:|
-| Sensors only | 0.65 | 48 | ✅ |
-| **Default** (+10 min of camera) | **1.08** | **28** | ✅ |
-| Camera 1 h a day | 3.10 | 10 | ✅ |
+| Sensors only | 0.65 | 47 | ✅ |
+| **Default** (+10 min of camera) | **1.09** | **28** | ✅ |
+| Breeding: 5 min sensors + 2 identification photos | 1.31 | 24 | ✅ |
+| Camera 1 h a day | 3.11 | 10 | ✅ |
 | Camera fixed 4 h | 10.13 | 3 | ⚠️ barely |
-| Camera fixed 24 h | 57.40 | 0.5 | ❌ |
+| Camera fixed 24 h | 57.41 | 0.5 | ❌ |
 
 Details: [hardware/energy.md](hardware/energy.md)
 
@@ -107,8 +149,8 @@ Live view, history charts, gallery, batteries and an autonomy preview before you
 
 <table>
 <tr>
-<td valign="top" width="68%"><img src="docs/images/panel_en.jpg" alt="Web panel" width="100%"></td>
-<td valign="top" width="32%"><img src="docs/images/panel_es.jpg" alt="Web panel" width="100%"></td>
+<td valign="top" width="50%"><img src="docs/images/panel_en.jpg" alt="Web panel" width="100%"></td>
+<td valign="top" width="50%"><img src="docs/images/panel_es.jpg" alt="Web panel" width="100%"></td>
 </tr>
 </table>
 
@@ -116,7 +158,8 @@ Live view, history charts, gallery, batteries and an autonomy preview before you
 
 | You want | Go to |
 |---|---|
-| 📘 Assembly guide, 24 pages | [English PDF](docs/en/BirdSync_assembly_guide.pdf) · [PDF en español](docs/es/BirdSync_guia_de_montaje.pdf) |
+| 🧩 Picture plan on 3 A3 sheets (EN/ES) | [BirdSync_assembly_plan_A3_en_es.pdf](docs/BirdSync_assembly_plan_A3_en_es.pdf) |
+| 📘 Assembly guide, 26 pages | [English PDF](docs/en/BirdSync_assembly_guide.pdf) · [PDF en español](docs/es/BirdSync_guia_de_montaje.pdf) |
 | 🧊 Blender scene | [birdsync.blend](output/blend/birdsync.blend) |
 | 🖨️ Parts to print | [output/stl/](output/stl) |
 | 🪵 Wooden version and plywood liner | [plans/output/](plans/output): SVG 1:1, DXF, cut list |
@@ -132,6 +175,12 @@ Live view, history charts, gallery, batteries and an autonomy preview before you
 | Print material | ASA or PETG, about 1.7 kg if solid |
 
 Recommended: 0.4 mm nozzle, 0.2 mm layers, 4 walls, 20–30 % gyroid. Not PLA.
+
+### Assembly plan (A3)
+
+Toy-manual style, English and Spanish on the same sheets: numbered pieces, where each one goes, how the modules stack and the parts list. Print at A3, landscape.
+
+<p align="center"><a href="docs/BirdSync_assembly_plan_A3_en_es.pdf"><img src="docs/images/assembly_plan.jpg" alt="First sheet of the A3 assembly plan" width="100%"></a></p>
 
 ### Assembly at a glance
 
@@ -168,7 +217,7 @@ Open <http://127.0.0.1:8080>. The password is written to `software/data/first-pa
 
 ### Firmware
 
-Needs [PlatformIO](https://platformio.org/). Compiled size: 68.9 % of flash, 8.3 % of RAM.
+Needs [PlatformIO](https://platformio.org/). Compiled size: 69.8 % of flash, 8.6 % of RAM.
 
 ```bash
 make firmware
@@ -180,6 +229,12 @@ Needs Blender 5.2, `uv` and a C++ compiler. Every dimension lives in [design/par
 
 ```bash
 make all
+```
+
+Only the A3 plan:
+
+```bash
+make poster
 ```
 
 The pictures and animations of this page:
@@ -205,9 +260,11 @@ i18n/        English and Spanish texts
 | Area | State |
 |---|---|
 | 3D model: watertight, fits the bed, checked pairs and door swing free of collisions | ✅ checked in software |
-| Control logic (84 checks) and Pi software (11 tests) | ✅ passing |
+| Control and smart logic (1307 checks on invented data) and Pi software (15 tests) | ✅ passing |
 | Web panel in simulation | ✅ tried in a browser |
 | ESP32 firmware | ✅ compiles · ⬜ untested on the board |
+| Activity, species, phases and alerts with real birds | ⬜ tuned on invented data only |
+| Picture model | ⬜ never run with the real model |
 | Real component sizes | ⬜ several unverified |
 | Battery switching circuit | ⬜ design only — bench test first |
 | Printing, sealing, heat, Bluetooth, cameras, power draw | ⬜ needs a prototype |

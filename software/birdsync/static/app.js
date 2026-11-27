@@ -95,7 +95,10 @@ function renderHome() {
     tile(t('weight'), `${fmt(x.weight_g, 0)} g`),
     tile(t('light'), `${fmt(x.lux, 0)} lx`),
     tile(t('energy_level'), t('level_' + s.level)),
+    tile(t('at_home'), s.present ? t('yes') : t('no')),
+    tile(t('visits_today'), fmt((status.activity || {}).visits_today, 0)),
   );
+  renderSmart();
   const on = s.reason && s.reason !== 'none';
   const left = s.left_s ? ` · ${Math.floor(s.left_s / 60)}:${String(s.left_s % 60).padStart(2, '0')}` : '';
   $('camState').textContent = on ? t('reason_' + s.reason) + left : t('camera_idle');
@@ -124,6 +127,41 @@ function renderHome() {
     `${t('solar_now')}: ${fmt(s.solar_w)} W · ${t('sensor_every')} ${s.interval_s / 60} min · ${t('reserve_note')}`));
 }
 
+const speciesName = (code) => t('species_' + code);
+const when = (ts) => new Date(ts * 1000).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' });
+
+function renderSmart() {
+  const s = status.state;
+  const p = status.profile || {};
+  const a = status.activity || {};
+  const active = s.alerts && s.alerts !== 'none' ? String(s.alerts).split(',') : [];
+  $('alerts').replaceChildren(...active.map((code) => el('p', { class: 'notice' },
+    el('b', {}, `⚠ ${t('alert_' + code)}. `), t('advice_' + code))));
+
+  let who = t('resident_unknown');
+  if (p.resident && p.resident !== 'generic') who = speciesName(p.resident);
+  $('residentState').textContent = `${who} · ${t('phase_' + (p.phase || 'unknown'))}`;
+  const facts = [];
+  if (p.species === 'auto' && p.candidate && p.candidate !== 'generic') {
+    facts.push(`${t('best_guess')}: ${speciesName(p.candidate)} (${p.conf} %)`);
+  }
+  if (p.weights) facts.push(`${t('median_weight')}: ${fmt(p.median_g)} g (${p.weights} ${t('visits_word')})`);
+  if (p.votes) facts.push(`${t('picture_votes')}: ${fmt(p.votes)}`);
+  if (a.last_visit) facts.push(`${t('last_visit')}: ${when(a.last_visit)}`);
+  facts.push(`${t('sensor_every')} ${p.interval_min} min · ${t('heat_limit')} ${p.hot_c} °C`);
+  $('residentFacts').textContent = facts.join(' · ');
+  $('residentNote').textContent = status.model ? t('model_note') : t('no_model_note');
+
+  const rows = (status.alerts || []).slice().reverse();
+  const table = el('table', {}, el('tr', {}, el('th', {}, t('alert_word')),
+    el('th', {}, t('started')), el('th', {}, t('ended'))));
+  for (const r of rows) {
+    table.append(el('tr', {}, el('td', {}, t('alert_' + r.code)), el('td', {}, when(r.start)),
+      el('td', {}, r.end ? when(r.end) : t('still_active'))));
+  }
+  $('alertLog').replaceChildren(rows.length ? table : el('p', { class: 'muted' }, t('no_alerts')));
+}
+
 function startStream() {
   if (tab !== 'home' || document.hidden) return;
   const url = `api/stream/${source}.mjpg`;
@@ -150,7 +188,6 @@ async function refresh() {
   $('badge').hidden = !status.simulate;
   $('badge').textContent = t('simulation');
   if (status.error) notice(`${t('err_generic')} (${status.error})`);
-  else if (status.state.nest_hot) notice(t('alert_hot'));
   else if (status.state.shutdown) notice(t('pi_off'));
   if (tab === 'home') renderHome();
 }
@@ -181,6 +218,8 @@ function timeLabel(ts) {
 }
 
 function chart(rows, title, unit, series) {
+  rows = rows.filter((r) => series.some((s) => r[s.key] !== null));
+  if (!rows.length) return el('div', {});
   const W = 860, H = 210, L = 44, R = 12, Top = 10, B = 24;
   const values = rows.flatMap((r) => series.map((s) => r[s.key])).filter((v) => v !== null);
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
@@ -275,6 +314,9 @@ async function loadHistory() {
       chart(rows, t('batteries'), '%', [{ key: 'soc_a', label: `${t('bank')} A` },
         { key: 'soc_b', label: `${t('bank')} B` }]),
       chart(rows, t('weight'), 'g', [{ key: 'weight_g', label: t('weight') }]),
+      chart(rows, t('visits_chart'), t('visits_word'), [{ key: 'visits', label: t('visits_word') }]),
+      chart(rows.map((r) => ({ ...r, present_min: r.present_s === null ? null : r.present_s / 60 })),
+        t('presence_chart'), 'min', [{ key: 'present_min', label: t('presence_chart') }]),
       chart(rows, t('solar_power'), 'W', [{ key: 'solar_w', label: t('solar_power') }]),
     );
   } catch (e) { fail(e); }
@@ -316,10 +358,20 @@ const FIELDS = [
   ['heat', 'check'],
   ['heat_below_c', 'number', [-20, 15]],
 ];
+const SMART_FIELDS = [
+  ['species', 'select', ['auto', 'generic', 'blue_tit', 'coal_tit', 'crested_tit', 'great_tit',
+    'pied_flycatcher', 'tree_sparrow', 'nuthatch', 'house_sparrow']],
+  ['hole_mm', 'select', [28, 32, 35]],
+  ['hemisphere', 'select', ['north', 'south']],
+  ['adapt', 'check'],
+  ['activity', 'check'],
+  ['bird_min_g', 'number', [3, 30]],
+  ['id_photos', 'number', [0, 6]],
+];
 
 function formValues() {
   const out = {};
-  for (const [key, kind] of FIELDS) {
+  for (const [key, kind] of [...FIELDS, ...SMART_FIELDS]) {
     const input = $('f_' + key);
     out[key] = kind === 'check' ? (input.checked ? '1' : '0') : input.value.trim() || 'none';
   }
@@ -344,12 +396,14 @@ async function showEstimate() {
 async function loadSettings() {
   try {
     const cfg = await api('api/config');
-    $('fields').replaceChildren(...FIELDS.map(([key, kind, range]) => {
+    const build = ([key, kind, range]) => {
       let input;
       if (kind === 'select') {
         const values = range.includes(cfg[key]) ? range : [...range, cfg[key]];
-        input = el('select', {}, ...values.map((v) => el('option', { value: v },
-          key === 'sensor_min' ? `${v} min` : t('mode_' + v))));
+        const text = (v) => ({ sensor_min: `${v} min`, hole_mm: `${v} mm`,
+          camera_mode: t('mode_' + v), species: speciesName(v),
+          hemisphere: t('hemisphere_' + v) })[key];
+        input = el('select', {}, ...values.map((v) => el('option', { value: v }, text(v))));
       } else if (kind === 'check') {
         input = el('input', { type: 'checkbox' });
       } else {
@@ -364,7 +418,9 @@ async function loadSettings() {
       if (kind === 'check') label.append(input, el('span', {}, t('cfg_' + key)));
       else label.append(el('span', {}, t('cfg_' + key)), input);
       return el('div', {}, label, el('small', {}, t('help_' + key)));
-    }));
+    };
+    $('fields').replaceChildren(...FIELDS.map(build));
+    $('smartFields').replaceChildren(...SMART_FIELDS.map(build));
     showEstimate();
   } catch (e) { fail(e); }
 }
@@ -420,6 +476,9 @@ $('config').addEventListener('submit', async (ev) => {
     await loadSettings();
     notice(t('saved'));
   } catch (e) { fail(e); }
+});
+$('forget').addEventListener('click', () => {
+  if (window.confirm(t('confirm_forget'))) act('api/resident/reset', {}, 'saved');
 });
 $('tare').addEventListener('click', () => {
   if (window.confirm(t('confirm_tare'))) act('api/tare', {}, 'saved');

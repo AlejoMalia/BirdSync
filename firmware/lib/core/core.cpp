@@ -1,4 +1,5 @@
 #include "core.h"
+#include "smart.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -16,7 +17,7 @@ const char *name(CameraMode m) {
   return n[static_cast<int>(m)];
 }
 const char *name(Reason r) {
-  static const char *n[] = {"none", "ondemand", "schedule", "fixed", "heat"};
+  static const char *n[] = {"none", "ondemand", "schedule", "fixed", "heat", "identify"};
   return n[static_cast<int>(r)];
 }
 
@@ -85,6 +86,13 @@ bool Config::set(const std::string &k, const std::string &v) {
   else if (k == "heat_below_c") ok = to_int(v, -20, 15, c.heat_below_c);
   else if (k == "nest_alert_c") ok = to_int(v, 25, 45, c.nest_alert_c);
   else if (k == "tz_min") ok = to_int(v, -720, 840, c.tz_min);
+  else if (k == "activity") { ok = to_int(v, 0, 1, b); c.activity = b; }
+  else if (k == "bird_min_g") ok = to_int(v, 3, 30, c.bird_min_g);
+  else if (k == "species") ok = parse_species(v, c.species);
+  else if (k == "hole_mm") ok = to_int(v, 28, 35, c.hole_mm);
+  else if (k == "hemisphere") { ok = v == "north" || v == "south"; c.south = v == "south"; }
+  else if (k == "adapt") { ok = to_int(v, 0, 1, b); c.adapt = b; }
+  else if (k == "id_photos") ok = to_int(v, 0, 6, c.id_photos);
   if (!ok || !(c.saving_pct < c.normal_pct && c.normal_pct < c.full_pct)) return false;
   *this = c;
   return true;
@@ -107,7 +115,10 @@ std::string Config::dump() const {
     << " hysteresis=" << hysteresis << " reserve_target=" << reserve_target
     << " ble_period_s=" << ble_period_s << " ble_window_s=" << ble_window_s
     << " counter=" << counter << " heat=" << heat << " heat_below_c=" << heat_below_c
-    << " nest_alert_c=" << nest_alert_c << " tz_min=" << tz_min;
+    << " nest_alert_c=" << nest_alert_c << " tz_min=" << tz_min << " activity=" << activity
+    << " bird_min_g=" << bird_min_g << " species=" << species_code(species)
+    << " hole_mm=" << hole_mm << " hemisphere=" << (south ? "south" : "north")
+    << " adapt=" << adapt << " id_photos=" << id_photos;
   return o.str();
 }
 
@@ -180,6 +191,7 @@ Outputs Controller::step(uint32_t now, const Inputs &in) {
   if (today != day_) {
     day_ = today;
     fixed_used_s_ = 0;
+    id_count_ = 0;
   } else if (fixed_running_ && now > last_step_) {
     fixed_used_s_ += now - last_step_;
   }
@@ -207,12 +219,12 @@ Outputs Controller::step(uint32_t now, const Inputs &in) {
   else o.charge_bank = -1;
 
   // sensors
-  int interval = cfg.sensor_min;
+  int interval = in.advice.sensor_min > 0 ? in.advice.sensor_min : cfg.sensor_min;
   if (level_ == Level::Saving) interval = std::max(interval, 15);
   if (level_ == Level::Survival) interval = std::max(interval, 30);
   o.sensor_interval_s = interval * 60;
   o.counter = cfg.counter && level_ >= Level::Normal;
-  o.nest_hot = in.nest_c >= cfg.nest_alert_c;
+  o.nest_hot = in.nest_c >= (in.advice.hot_c > 0 ? in.advice.hot_c : cfg.nest_alert_c);
 
   // camera / Pi
   fixed_running_ = false;
@@ -233,6 +245,17 @@ Outputs Controller::step(uint32_t now, const Inputs &in) {
       fixed_running_ = level_ == Level::Normal;
     }
   }
+  // short photo session to identify the resident while it is on the scale
+  if (level_ < Level::Normal || cfg.id_photos == 0) id_end_ = 0;
+  if (o.reason == Reason::None && level_ >= Level::Normal && cfg.id_photos > 0) {
+    if (id_end_ <= now && in.advice.want_photo && id_count_ < cfg.id_photos &&
+        (id_last_ == 0 || now - id_last_ >= 3600)) {
+      id_end_ = now + 120;
+      id_last_ = now;
+      id_count_++;
+    }
+    if (id_end_ > now) o.reason = Reason::Identify;
+  }
   if (o.reason == Reason::None && cfg.heat && level_ == Level::Full && in.solar_w > 2.0f &&
       in.outdoor_c < cfg.heat_below_c && in.nest_c < 25)
     o.reason = Reason::Heat;  // uses surplus sun only
@@ -251,6 +274,9 @@ Controller::State Controller::save() const {
   s.fixed_running = fixed_running_;
   s.blocked[0] = blocked_[0];
   s.blocked[1] = blocked_[1];
+  s.id_end = id_end_;
+  s.id_last = id_last_;
+  s.id_count = id_count_;
   return s;
 }
 
@@ -265,6 +291,9 @@ void Controller::restore(const State &s) {
   fixed_running_ = s.fixed_running;
   blocked_[0] = s.blocked[0];
   blocked_[1] = s.blocked[1];
+  id_end_ = s.id_end;
+  id_last_ = s.id_last;
+  id_count_ = s.id_count;
 }
 
 // ------------------------------------------------------------------ Pi power
@@ -305,13 +334,15 @@ void BeamCounter::update(bool outer, bool inner) {
 
 // ------------------------------------------------------------------- samples
 std::string Sample::line() const {
-  char buf[256];
+  char buf[384];
   std::snprintf(buf, sizeof buf,
                 "D seq=%u t=%u nest_c=%.1f nest_rh=%.0f out_c=%.1f out_rh=%.0f hpa=%.0f "
-                "lux=%.0f weight_g=%.1f soc_a=%.1f soc_b=%.1f solar_w=%.2f entries=%d exits=%d",
+                "lux=%.0f weight_g=%.1f soc_a=%.1f soc_b=%.1f solar_w=%.2f entries=%d exits=%d "
+                "visits=%d present_s=%d bird_g=%.1f alerts=%u",
                 static_cast<unsigned>(seq), static_cast<unsigned>(t), nest_c, nest_rh, out_c,
                 out_rh, hpa, lux, weight_g, soc_a, soc_b, solar_w,
-                static_cast<int>(entries), static_cast<int>(exits));
+                static_cast<int>(entries), static_cast<int>(exits), static_cast<int>(visits),
+                static_cast<int>(present_s), bird_g, static_cast<unsigned>(alerts));
   return buf;
 }
 
@@ -331,12 +362,13 @@ std::vector<Sample> RamStore::since(uint32_t seq, size_t max) {
 // ------------------------------------------------------------------ protocol
 std::string Protocol::status(uint32_t now) const {
   uint32_t left = ctl_.session_end() > now ? ctl_.session_end() - now : 0;
-  char buf[420];
+  char buf[640];
   std::snprintf(
       buf, sizeof buf,
       "OK level=%s soc=%.1f soc_a=%.1f soc_b=%.1f volts_a=%.2f volts_b=%.2f "
       "ma_a=%.0f ma_b=%.0f temp_a=%.1f temp_b=%.1f supply=%s charge=%s solar_w=%.2f "
-      "pi=%d shutdown=%d reason=%s left_s=%u interval_s=%d nest_hot=%d wifi=%d time=%u",
+      "pi=%d shutdown=%d reason=%s left_s=%u interval_s=%d nest_hot=%d wifi=%d time=%u "
+      "present=%d phase=%s resident=%s alerts=%s",
       name(ctl_.level()), ctl_.total_soc(), inputs.bank[0].soc, inputs.bank[1].soc,
       inputs.bank[0].volts, inputs.bank[1].volts, inputs.bank[0].current_ma,
       inputs.bank[1].current_ma, inputs.bank[0].temp_c, inputs.bank[1].temp_c,
@@ -344,8 +376,51 @@ std::string Protocol::status(uint32_t now) const {
       outputs.charge_bank < 0 ? "none" : (outputs.charge_bank ? "B" : "A"), inputs.solar_w,
       pi_.powered(), pi_.shutdown_requested(), name(outputs.reason),
       static_cast<unsigned>(left), outputs.sensor_interval_s, outputs.nest_hot,
-      wifi_ssid_.empty() ? 0 : 1, static_cast<unsigned>(now));
+      wifi_ssid_.empty() ? 0 : 1, static_cast<unsigned>(now), smart_.present(),
+      name(smart_.phase()), species_code(smart_.estimate(ctl_.cfg).resident()),
+      smart_.active_list().c_str());
   return buf;
+}
+
+std::string Protocol::activity() const {
+  const Smart::State &s = smart_.state();
+  char buf[200];
+  std::snprintf(buf, sizeof buf,
+                "OK present=%d bird_g=%.1f base_g=%.1f visits_today=%d present_min=%u "
+                "last_visit=%u enabled=%d",
+                s.present, s.last_bird_g, s.has_base ? s.base : 0.0f, s.day_visits,
+                static_cast<unsigned>(s.day_present_s / 60), static_cast<unsigned>(s.last_visit),
+                ctl_.cfg.activity);
+  return buf;
+}
+
+std::string Protocol::profile() const {
+  Estimate e = smart_.estimate(ctl_.cfg);
+  Advice a = smart_.advice(ctl_.cfg);
+  char buf[256];
+  std::snprintf(buf, sizeof buf,
+                "OK species=%s resident=%s candidate=%s conf=%d phase=%s weights=%d "
+                "median_g=%.1f votes=%.1f hot_c=%.0f interval_min=%d adapt=%d",
+                species_code(ctl_.cfg.species), species_code(e.resident()),
+                species_code(e.best), e.confidence, name(smart_.phase()), e.weights, e.median_g,
+                e.votes, a.hot_c > 0 ? a.hot_c : static_cast<float>(ctl_.cfg.nest_alert_c),
+                outputs.sensor_interval_s / 60, ctl_.cfg.adapt);
+  return buf;
+}
+
+std::string Protocol::alerts() const {
+  std::string out;
+  const Smart::State &s = smart_.state();
+  int count = std::min(s.log_count, Smart::LOG_SIZE);
+  for (int i = 0; i < count; i++) {  // oldest first
+    const AlertEvent &e = s.log[(s.log_count - count + i) % Smart::LOG_SIZE];
+    char buf[128];
+    std::snprintf(buf, sizeof buf, "D code=%s start=%u end=%u value=%.1f\n",
+                  name(static_cast<Alert>(e.code)), static_cast<unsigned>(e.start),
+                  static_cast<unsigned>(e.end), e.value);
+    out += buf;
+  }
+  return out + "OK active=" + smart_.active_list() + " count=" + std::to_string(count);
 }
 
 static bool is_base64(const std::string &s, size_t max) {
@@ -412,7 +487,22 @@ std::string Protocol::handle(const std::string &line, uint32_t now) {
     wifi_pass_.clear();
     return r;
   }
-  if (cmd == "TARE") { tare_requested = true; return "OK"; }
+  if (cmd == "ACTIVITY") return activity();
+  if (cmd == "PROFILE") return profile();
+  if (cmd == "ALERTS") return alerts();
+  if (cmd == "VOTE") {  // sent by the Pi after looking at a picture
+    int species = -2, confidence = 0;
+    if (!parse_species(a, species) || species < 0 || !to_int(b, 1, 100, confidence))
+      return "ERR invalid";
+    smart_.vote(species, confidence);
+    return "OK";
+  }
+  if (cmd == "SPECIES") {
+    if (a != "RESET" || !b.empty()) return "ERR syntax";
+    smart_.forget_resident();
+    return "OK";
+  }
+  if (cmd == "TARE") { tare_requested = true; smart_.reset_scale(); return "OK"; }
   if (cmd == "BYE") { ctl_.camera_off(); pi_.goodbye(now); return "OK"; }
   return "ERR unknown";
 }

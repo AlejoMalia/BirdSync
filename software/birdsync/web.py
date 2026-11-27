@@ -45,7 +45,11 @@ def estimate(cfg: dict, state: dict) -> dict:
             a, b = [int(x[:2]) * 60 + int(x[3:]) for x in w.split("-")]
             minutes += (b - a) % 1440
             sessions += 1
+    photos = int(float(cfg.get("id_photos", 0)))
+    if mode != "fixed":
+        minutes, sessions = minutes + 2 * photos, sessions + photos
     profile = em.Profile(
+        activity=str(cfg.get("activity", 1)) == "1",
         sensor_interval_min=max(1, float(cfg.get("sensor_min", 10))),
         ble_period_s=max(10, float(cfg.get("ble_period_s", 30))),
         camera_min_per_day=minutes, sessions_per_day=sessions,
@@ -140,7 +144,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             return self.json({"state": svc.state, "error": svc.error,
                               "simulate": svc.s.simulate, "motion": svc.motion_enabled,
-                              "ir": svc.ir_mode,
+                              "ir": svc.ir_mode, "profile": svc.profile,
+                              "activity": svc.activity, "alerts": svc.alerts,
+                              "model": svc.classifier is not None,
                               "latest": (svc.storage.history(
                                   int(svc.state.get("time", 0)) - 86400) or [None])[-1]})
         if path == "/api/history":
@@ -250,6 +256,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json({"name": svc.gallery.snapshot(which, svc.frame(which)).name})
         elif path == "/api/audio":
             return self.json({"name": svc.record_audio(5).name})
+        elif path == "/api/resident/reset":
+            svc.forget_resident()
         elif path == "/api/tare":
             svc.link.request("TARE")
         else:
@@ -261,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
         changes = {}
         for key, value in data.items():
             value = str(value).replace(" ", "")
-            if key not in current or not re.fullmatch(r"[a-z0-9:,\-]{1,60}", value):
+            if key not in current or not re.fullmatch(r"[a-z0-9_:,\-]{1,60}", value):
                 raise ValueError(key)
             if current[key] != value:
                 changes[key] = value

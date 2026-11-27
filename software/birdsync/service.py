@@ -3,7 +3,7 @@ import subprocess
 import threading
 import time
 
-from . import devices, wifi
+from . import devices, vision, wifi
 from .config import Settings
 from .link import Link, LinkError, SerialLink, SimLink
 from .media import Gallery, MotionDetector
@@ -14,6 +14,7 @@ MOTION_PERIOD_S = 0.7
 MOTION_COOLDOWN_S = 60
 HOTSPOT_AFTER_S = 90
 DARK_LUX = 5
+LOOK_PERIOD_S = 15      # how often a running camera is shown to the classifier
 
 
 class Service:
@@ -38,6 +39,14 @@ class Service:
         self.motion_enabled = False      # off by default: it keeps a camera running
         self.ir_mode = "auto"
         self.state = {}
+        self.profile, self.activity, self.alerts = {}, {}, []
+        self.vision_error = ""
+        try:
+            self.classifier = vision.load(settings)
+        except (ImportError, OSError, RuntimeError, ValueError) as e:
+            self.classifier, self.vision_error = None, str(e)
+        self._looked = 0.0
+        self._photo_taken = False
         self.error = ""
         self._stop = threading.Event()
         self._started = time.monotonic()
@@ -56,6 +65,9 @@ class Service:
                 break
             self.storage.add(rows)
             since = final["next"]
+        self.profile = self.link.request("PROFILE")[1]
+        self.activity = self.link.request("ACTIVITY")[1]
+        self.alerts = self.link.request("ALERTS")[0]
         if self.state.get("wifi") and not self.s.simulate:
             _, creds = self.link.request("WIFI?")
             wifi.connect(creds["ssid"], creds["pass"])
@@ -64,6 +76,38 @@ class Service:
     def session_active(self) -> bool:
         """True while the ESP32 wants this Pi powered (cameras allowed)."""
         return self.state.get("reason", "none") != "none"
+
+    # ------------------------------------------------------------- resident
+    def look(self):
+        """Shows the cameras to the classifier and passes its guesses on."""
+        if self.state.get("reason") != "identify":
+            self._photo_taken = False
+        if not self.session_active() or time.monotonic() - self._looked < LOOK_PERIOD_S:
+            return
+        identifying = self.state.get("reason") == "identify"
+        if not identifying and self.classifier is None:
+            return
+        self._looked = time.monotonic()
+        best = None
+        for which, cam in self.cameras.items():
+            try:
+                jpeg = cam.frame()
+            except (RuntimeError, OSError, ImportError) as e:
+                self.error = f"camera: {e}"
+                continue
+            if identifying and not self._photo_taken and which == "indoor":
+                self.gallery.snapshot(which, jpeg)   # something to confirm by eye
+                self._photo_taken = True
+            if self.classifier:
+                guess = self.classifier.classify(jpeg)
+                if guess and (best is None or guess[1] > best[1]):
+                    best = guess
+        if best:    # one vote per look, from the clearer picture
+            self.link.request(f"VOTE {best[0]} {best[1]}")
+
+    def forget_resident(self):
+        self.link.request("SPECIES RESET")
+        self.profile = self.link.request("PROFILE")[1]
 
     def update_ir(self):
         indoor = self.cameras["indoor"].active
@@ -84,6 +128,7 @@ class Service:
         while not self._stop.is_set():
             try:
                 self.sync()
+                self.look()
                 for cam in self.cameras.values():
                     cam.close_if_idle(force=not self.session_active())
                 self.update_ir()

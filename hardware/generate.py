@@ -1,4 +1,4 @@
-"""Builds firmware/include/pins.h, pinout tables and wiring diagrams.
+"""Builds firmware headers, pinout and species tables, and wiring diagrams.
 
 Run: python3 hardware/generate.py
 """
@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import pins  # noqa: E402
+import species  # noqa: E402
 
 TXT = {
     "en": dict(title="Pinout", signal="Signal", gpio="GPIO", use="Use", dev="Device",
@@ -127,15 +128,56 @@ def signal_diagram(lang):
     g.save(HERE / f"wiring_signals_{lang}.svg")
 
 
+def species_header():
+    rows = []
+    for s in species.SPECIES:
+        rows.append(f'    {{"{s["code"]}", {s["mean"]}f, {s["sd"]}f, {s["hole"]}, {s["season"][0]}, '
+                    f'{s["season"][1]}, {s["incubation"][0]}, {s["incubation"][1]}, '
+                    f'{s["hot"]}, {s["cold"]}}},')
+    return "\n".join(["// Generated from hardware/species.py. Do not edit by hand.", "#pragma once", "",
+                      "namespace bs {", "", "struct Species {", "  const char *code;",
+                      "  float mean_g, sd_g;", "  int hole_mm, first_month, last_month;",
+                      "  int incubation_min, incubation_max;", "  int hot_c, cold_c;", "};", "",
+                      "constexpr Species SPECIES[] = {", *rows, "};",
+                      f"constexpr int SPECIES_COUNT = {len(species.SPECIES)};", "",
+                      "}  // namespace bs"]) + "\n"
+
+
+def species_page(lang):
+    en = lang == "en"
+    out = ["# Species the house adapts to" if en else "# Especies a las que se adapta la casa", "",
+           TXT[lang]["note"].replace("pins.py", "species.py"), "",
+           ("Reference values, not measurements of your birds. ✔ = compared with BTO BirdFacts "
+            "(British populations); the rest are approximate. Months are for the northern "
+            "hemisphere." if en else
+            "Valores de referencia, no mediciones de tus aves. ✔ = contrastado con BTO BirdFacts "
+            "(poblaciones británicas); el resto son aproximados. Meses del hemisferio norte."), "",
+           ("| Species | Scientific name | Weight (g) | Entrance (mm) | Season | Incubation (days) "
+            "| Nestlings (days) | Image model |" if en else
+            "| Especie | Nombre científico | Peso (g) | Agujero (mm) | Temporada | Incubación (días) "
+            "| Pollos en el nido (días) | Modelo de imagen |"),
+           "|---|---|---:|---:|:--:|:--:|:--:|:--:|"]
+    for s in species.SPECIES:
+        mark = lambda k: " ✔" if k in s["checked"] else ""
+        out.append(f"| {s[lang]} | *{s['latin']}* | {s['mean']:g}{mark('weight')} | ≥ {s['hole']} | "
+                   f"{s['season'][0]}–{s['season'][1]} | {s['incubation'][0]}–{s['incubation'][1]}"
+                   f"{mark('incubation')} | {s['nestling'][0]}–{s['nestling'][1]}{mark('nestling')} | "
+                   f"{('yes' if en else 'sí') if s['in_model'] else 'no'} |")
+    return "\n".join(out) + "\n"
+
+
 def main():
     inc = ROOT / "firmware" / "include"
     inc.mkdir(parents=True, exist_ok=True)
     (inc / "pins.h").write_text(header())
+    (ROOT / "firmware" / "lib" / "core" / "species_table.h").write_text(species_header())
+    (HERE / "species.md").write_text(species_page("en"))
+    (HERE / "species.es.md").write_text(species_page("es"))
     for lang, name in (("en", "pinout.md"), ("es", "pinout.es.md")):
         (HERE / name).write_text(pinout(lang))
         power_diagram(lang)
         signal_diagram(lang)
-    print("pins.h, pinout tables and wiring diagrams written")
+    print("headers, pinout and species tables and wiring diagrams written")
 
 
 if __name__ == "__main__":

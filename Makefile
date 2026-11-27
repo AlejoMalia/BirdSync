@@ -4,9 +4,9 @@ PY ?= python3
 PIO ?= $(shell command -v pio || echo $(HOME)/.platformio-venv/bin/pio)
 UV ?= uv run -q --python 3.12
 
-.PHONY: media all model validate plans hardware ble pdf test test-core test-software demo firmware clean
+.PHONY: poster media all model validate plans hardware ble pdf test test-core test-software demo firmware clean
 
-all: model validate plans hardware ble pdf test
+all: model validate plans hardware ble pdf poster test
 
 model:
 	$(BLENDER) -b --factory-startup --python-exit-code 1 -P blender/build.py
@@ -27,11 +27,16 @@ ble:
 pdf:
 	$(UV) --with reportlab --with pymupdf --with pillow python docs/build_pdf.py
 
+# A3 toy-manual assembly plan.
+poster:
+	$(BLENDER) -b output/blend/birdsync.blend --python-exit-code 1 -P blender/poster.py -- output/poster
+	$(UV) --with reportlab --with pymupdf --with pillow python docs/build_poster.py output/poster
+
 test: test-core test-software
 
 test-core:
 	mkdir -p firmware/test_host/build
-	c++ -std=c++17 -Wall -Wextra -Werror firmware/test_host/test_core.cpp firmware/lib/core/core.cpp -o firmware/test_host/build/test_core
+	c++ -std=c++17 -Wall -Wextra -Werror firmware/test_host/test_core.cpp firmware/lib/core/core.cpp firmware/lib/core/smart.cpp -o firmware/test_host/build/test_core
 	./firmware/test_host/build/test_core
 
 test-software:

@@ -22,6 +22,7 @@
 #include "core.h"
 #include "monitors.h"
 #include "pins.h"
+#include "smart.h"
 
 namespace {
 
@@ -37,7 +38,11 @@ class FlashStore : public bs::SampleStore {
   static constexpr uint32_t SLOTS = 2016;  // two weeks at 10 minutes
   void begin(uint32_t next) {
     next_ = next ? next : 1;
-    if (!LittleFS.exists("/log.bin")) {
+    File old = LittleFS.open("/log.bin", "r");
+    // a log written with another record layout is started again
+    bool usable = old && old.size() == SLOTS * sizeof(bs::Sample);
+    if (old) old.close();
+    if (!usable) {
       File f = LittleFS.open("/log.bin", "w");
       bs::Sample empty;
       for (uint32_t i = 0; i < SLOTS; i++) f.write(reinterpret_cast<uint8_t *>(&empty), sizeof empty);
@@ -77,11 +82,13 @@ RTC_DATA_ATTR float rtcSoc[2] = {-1, -1};
 RTC_DATA_ATTR double rtcCharge[2] = {0, 0};
 RTC_DATA_ATTR uint32_t rtcNextSample = 0;
 RTC_DATA_ATTR uint32_t rtcNextSeq = 1;
+RTC_DATA_ATTR uint8_t rtcSmart[sizeof(bs::Smart::State)];
 
 bs::Controller ctl;
 bs::PiPower piPower;
 FlashStore store;
-bs::Protocol proto(ctl, piPower, store);
+bs::Smart smart;
+bs::Protocol proto(ctl, piPower, store, smart);
 bs::SocEstimator soc[2];
 bs::BeamCounter beams;
 
@@ -147,6 +154,28 @@ void apply(const bs::Outputs &o) {
   drive(PIN_PI_POWER, piPower.powered());
 }
 
+// ---------------------------------------------------------------------- scale
+float gramsFrom(long raw) {
+  float factor = prefs.getFloat("scale_f", 420.0f);  // counts per gram: calibrate
+  return (raw - prefs.getLong("scale_o", 0)) / factor;
+}
+
+// Reads the scale for activity detection without blocking the beam counter:
+// power up, come back when a conversion is ready, power down.
+uint32_t scaleStarted = 0;
+void startWeighing() {
+  if (!ctl.cfg.activity || scaleStarted || ctl.level() == bs::Level::Survival) return;
+  scale.power_up();
+  scaleStarted = millis() | 1;
+}
+void finishWeighing() {
+  if (!scaleStarted) return;
+  if (scale.is_ready()) smart.weigh(now(), gramsFrom(scale.read()), ctl.cfg);
+  else if (millis() - scaleStarted < 800) return;
+  scale.power_down();
+  scaleStarted = 0;
+}
+
 // -------------------------------------------------------------------- sensing
 void readBatteries() {
   probes.requestTemperatures();
@@ -174,7 +203,9 @@ void takeSample() {
   bs::Sample s;
   s.t = now();
   sensors_event_t h, t;
-  if (sht.getEvent(&h, &t)) {
+  bs::Environment env;
+  env.nest_ok = sht.getEvent(&h, &t);
+  if (env.nest_ok) {
     s.nest_c = t.temperature;
     s.nest_rh = h.relative_humidity;
     proto.inputs.nest_c = t.temperature;
@@ -183,23 +214,32 @@ void takeSample() {
   s.out_c = bme.readTemperature();
   s.out_rh = bme.readHumidity();
   s.hpa = bme.readPressure() / 100.0f;
-  proto.inputs.outdoor_c = s.out_c;
+  env.out_ok = !isnan(s.out_c) && !isnan(s.hpa);
+  if (!env.out_ok) s.out_c = s.out_rh = s.hpa = 0;
+  else proto.inputs.outdoor_c = s.out_c;
   light.configure(BH1750::ONE_TIME_HIGH_RES_MODE);
   delay(180);
   s.lux = light.readLightLevel();
   scale.power_up();
   if (scale.wait_ready_timeout(600)) {
-    long raw = scale.read_average(5);
-    float factor = prefs.getFloat("scale_f", 420.0f);  // counts per gram: calibrate
-    s.weight_g = (raw - prefs.getLong("scale_o", 0)) / factor;
+    s.weight_g = gramsFrom(scale.read_average(5));
   }
   scale.power_down();
+  scaleStarted = 0;
   s.soc_a = proto.inputs.bank[0].soc;
   s.soc_b = proto.inputs.bank[1].soc;
   s.solar_w = proto.inputs.solar_w;
   s.entries = beams.entries;
   s.exits = beams.exits;
+  smart.passages(s.t, beams.entries, ctl.cfg);
   beams.entries = beams.exits = 0;
+  env.nest_c = s.nest_c;
+  env.nest_rh = s.nest_rh;
+  env.out_c = s.out_c;
+  env.out_rh = s.out_rh;
+  env.hpa = s.hpa;
+  smart.sense(s.t, env, ctl.cfg);
+  smart.fill(s);
   store.add(s);
   rtcNextSeq = store.next();
   proto.latest = s;
@@ -207,6 +247,7 @@ void takeSample() {
 
 void controlStep() {
   uint32_t t = now();
+  proto.inputs.advice = smart.advice(ctl.cfg);
   proto.outputs = ctl.step(t, proto.inputs);
   piPower.step(t, proto.outputs.want_pi, digitalRead(PIN_PI_HALTED));
   apply(proto.outputs);
@@ -316,6 +357,7 @@ void goToSleep() {
   if (bleStarted) NimBLEDevice::deinit(true);
   bs::Controller::State state = ctl.save();
   memcpy(rtcCtl, &state, sizeof state);
+  memcpy(rtcSmart, &smart.state(), sizeof(bs::Smart::State));
   rtcValid = true;
   scale.power_down();
   for (int pin : {PIN_LOAD_A_OFF, PIN_LOAD_B_OFF, PIN_SOLAR_A_OFF, PIN_SOLAR_B_ON,
@@ -364,6 +406,16 @@ void setup() {
     memcpy(&state, rtcCtl, sizeof state);
     ctl.restore(state);
   }
+  {  // what was learned: from sleep memory, or from flash after a power cut
+    static bs::Smart::State learned;
+    if (rtcValid) {
+      memcpy(&learned, rtcSmart, sizeof learned);
+      smart.restore(learned);
+    } else if (prefs.getBytesLength("smart") == sizeof learned) {
+      prefs.getBytes("smart", &learned, sizeof learned);
+      smart.restore(learned);
+    }
+  }
   piSerial.setPins(PIN_PI_RX, PIN_PI_TX);
 
   readBatteries();
@@ -376,16 +428,24 @@ void setup() {
       prefs.putUInt("seq", store.next());
       prefs.putFloat("soc_a", soc[0].soc);
       prefs.putFloat("soc_b", soc[1].soc);
+      prefs.putBytes("smart", &smart.state(), sizeof(bs::Smart::State));
     }
   }
   controlStep();
+  startWeighing();  // finished during the Bluetooth window
 
   // Short Bluetooth window on every wake-up; stay awake while somebody is using it.
   startBle();
   uint32_t opened = millis();
   bool piUartOpen = false;
   uint32_t lastTick = millis();
+  uint32_t lastWeigh = millis();
   while (true) {
+    finishWeighing();
+    if (millis() - lastWeigh >= static_cast<uint32_t>(ctl.cfg.ble_period_s) * 1000) {
+      lastWeigh = millis();
+      startWeighing();  // while awake for longer than one wake-up
+    }
     if (piPower.powered() && !piUartOpen) {
       piSerial.begin(115200, SERIAL_8N1, PIN_PI_RX, PIN_PI_TX);
       piUartOpen = true;
@@ -415,7 +475,7 @@ void setup() {
     if (bleConnected && millis() - bleLastActivity > BLE_IDLE_TIMEOUT_S * 1000)
       NimBLEDevice::getServer()->disconnect(0);
     bool window = millis() - opened < static_cast<uint32_t>(ctl.cfg.ble_window_s) * 1000;
-    if (!window && !bleConnected && !piPower.powered() && !counting) break;
+    if (!window && !bleConnected && !piPower.powered() && !counting && !scaleStarted) break;
     if (!window && !bleConnected && counting && !NimBLEDevice::getAdvertising()->isAdvertising() &&
         millis() % (ctl.cfg.ble_period_s * 1000UL) < 20)
       opened = millis(), NimBLEDevice::getAdvertising()->start();

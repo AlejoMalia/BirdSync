@@ -19,6 +19,7 @@ MONITORS_MA = 1.5            # two INA228 integrating all the time
 SAMPLE_MA, SAMPLE_S = 45.0, 2.0
 BLE_MA, BLE_WINDOW_S = 100.0, 2.0
 COUNTER_MA = 30.0            # beam counter keeps the ESP32 awake
+SCALE_MA, SCALE_S = 6.0, 0.5  # scale amplifier and load cell, once per wake-up
 
 # watts at the 5 V rail
 PI_IDLE_W = 1.0
@@ -39,6 +40,7 @@ class Profile:
     outdoor_share: float = 0.2     # share of camera time using the outdoor camera
     ir_share: float = 0.3          # share of camera time in the dark
     counter: bool = False
+    activity: bool = True          # weigh on every wake-up
 
 
 def daily_wh(p: Profile) -> dict:
@@ -54,6 +56,8 @@ def daily_wh(p: Profile) -> dict:
         "sensors": wake * mah_to_wh,
         "bluetooth": ble * mah_to_wh,
         "counter": (COUNTER_MA * 24 * mah_to_wh) if p.counter else 0.0,
+        "activity": (86400 / p.ble_period_s * SCALE_MA * SCALE_S / 3600 * mah_to_wh
+                     if p.activity else 0.0),
         "pi_boot": sessions * BOOT_W * BOOT_S / 3600 / BOOST_EFF,
         "camera": pi_w * minutes / 60 / BOOST_EFF,
     }
@@ -76,6 +80,7 @@ SCENARIOS = {
     "default": Profile(),
     "sensors_only": Profile(camera_min_per_day=0, sessions_per_day=0),
     "sensors_5min": Profile(sensor_interval_min=5),
+    "breeding": Profile(sensor_interval_min=5, camera_min_per_day=14, sessions_per_day=4),
     "one_hour_camera": Profile(camera_min_per_day=60, sessions_per_day=4),
     "with_counter": Profile(counter=True),
     "fixed_4h": Profile(camera_min_per_day=240, sessions_per_day=1),

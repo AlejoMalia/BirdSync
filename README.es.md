@@ -2,11 +2,11 @@
 
 <p align="center"><img src="docs/images/banner-v2.jpg" alt="BirdSync — Intelligent Nest Monitoring" width="100%"></p>
 
-<p align="center"><a href="README.md">English</a></p>
+<p align="left">🇬🇧 <a href="README.md">English version · Versión en inglés</a></p>
 
 **Una casita nido inteligente y solar para pájaros pequeños: dos cámaras, sensores, nido con báscula, WiFi y Bluetooth — y ahorra energía por defecto.**
 
-[360°](#vista-360) · [Funciones](#funciones) · [Arquitectura](#arquitectura) · [Energía](#energía) · [Panel](#panel-web) · [Constrúyela](#constrúyela) · [Pruébalo](#pruébalo-sin-hardware) · [Estado](#estado-del-proyecto)
+[360°](#vista-360) · [Funciones](#funciones) · [Comportamiento inteligente](#comportamiento-inteligente) · [Plano de montaje](#plano-de-montaje-a3) · [Arquitectura](#arquitectura) · [Energía](#energía) · [Panel](#panel-web) · [Constrúyela](#constrúyela) · [Pruébalo](#pruébalo-sin-hardware) · [Estado](#estado-del-proyecto)
 
 > **Versión de diseño 0.1.** El modelo, los planos, la lógica de control y el panel web están comprobados en un ordenador y el firmware del ESP32 compila. No se ha impreso, cableado ni probado nada en exterior.
 
@@ -35,7 +35,7 @@
 <tr>
 <td width="33%" valign="top"><b>🔋 Ahorro por defecto</b><br>De fábrica solo funcionan los sensores, cada 10 minutos. Cámaras, infrarrojos, sonido y contador empiezan apagados.</td>
 <td width="33%" valign="top"><b>📷 Dos cámaras</b><br>Cámara gran angular con visión nocturna sobre el nido y una pequeña vigilando la entrada.</td>
-<td width="33%" valign="top"><b>⚖️ Nido con báscula</b><br>La bandeja del nido descansa sobre una célula de carga.</td>
+<td width="33%" valign="top"><b>⚖️ Detección de actividad</b><br>La bandeja del nido descansa sobre una célula de carga: llegadas, tiempo en casa y peso del visitante.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><b>🌡️ Sensores</b><br>Temperatura y humedad del nido y del exterior, presión, luz y contador de entradas opcional.</td>
@@ -47,7 +47,48 @@
 <td width="33%" valign="top"><b>🛠️ Impresa o de madera</b><br>24 piezas STL para impresora de 220 × 220 × 250 mm, o planos 1:1 en pino de 15 mm.</td>
 <td width="33%" valign="top"><b>🌍 Inglés y español</b><br>Guía, planos, panel y página Bluetooth.</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><b>🚨 Inteligencia ambiental</b><br>Calor, frío, humedad, caída de presión, lecturas anómalas, sensores averiados e intrusos generan avisos.</td>
+<td width="33%" valign="top"><b>🐦 Conoce a su inquilino</b><br>Estima la especie por el peso y, con un modelo opcional, por imágenes.</td>
+<td width="33%" valign="top"><b>📅 Sigue la temporada</b><br>El ritmo de los sensores y los avisos cambian según especie y fase de cría.</td>
+</tr>
 </table>
+
+## Comportamiento inteligente
+
+Todo funciona en el ESP32 de bajo consumo, con la Raspberry Pi apagada (salvo las estimaciones por imagen).
+
+```mermaid
+flowchart LR
+    SCALE["Báscula del nido, cada 30 s"] --> ACT["Visitas · peso · tiempo en casa"]
+    ACT --> SP["Estimación de especie"]
+    PIC["Imágenes (modelo opcional)"] --> SP
+    ACT --> PH["Fase de cría"]
+    CAL["Calendario"] --> PH
+    SP --> REG["Autorregulación: ritmo de sensores, límite de calor"]
+    PH --> REG
+    ENV["Temperatura · humedad · presión"] --> AL["Avisos"]
+    ACT --> AL
+    REG --> AL
+```
+
+**Actividad.** Un salto de 5 g o más sobre el nido vacío es un ave. El peso del nido vacío se sigue despacio a medida que se suman material y pollos. Las visitas de menos de 30 s pueden perderse; el contador de barrera opcional capta cada paso.
+
+| Fase | Se reconoce por | Qué hace la casa |
+|---|---|---|
+| Observando todavía | primer día | tus ajustes |
+| Vacía | días sin visitas | sensores cada 30 min o más |
+| Refugio nocturno | duerme allí, fuera de día | sensores cada 20 min o más |
+| Visitas y construcción | visitas en temporada | tus ajustes |
+| Incubando | dos días y noches casi siempre sentada | sensores cada 5 min, límite de calor de la especie |
+| Pollos en el nido | dos días de muchas visitas cortas | igual, más aviso de nido frío |
+| Los pollos han volado | dos días sin visitas | tus ajustes y después vacía |
+
+**Avisos:** nido demasiado caliente · nido frío con pollos · temperatura subiendo deprisa · nido húmedo · presión cayendo · helada · ola de calor · anómalo para esa hora (aprendido) · sensor averiado · horas sin adultos · visitante pesado. Se ven en el panel web y por Bluetooth; no hay notificaciones push.
+
+**Especies:** herrerillos común y capuchino, carboneros común y garrapinos, papamoscas cerrojillo, gorriones molinero y común, trepador azul ([valores y fuentes](hardware/species.es.md)). Decide a partir de 8 visitas y solo con un 70 % de confianza; los páridos pequeños pesan demasiado parecido para distinguirlos por peso: elige la especie en el panel o añade imágenes.
+
+**Imágenes (opcional):** `bash software/install.sh --with-bird-model` descarga el clasificador de aves iNaturalist de Google (no conoce el herrerillo capuchino). Aprendió con fotos de día, así que de noche cabe esperar malos resultados. Las fotos de identificación empiezan en 0 al día.
 
 ## Arquitectura
 
@@ -93,11 +134,12 @@ Cifras de diseño, no mediciones: 38,4 Wh de batería y unos 11,7 Wh de captaci�
 
 | Uso | Wh/día | Días sin sol | Lo sostiene el sol de invierno |
 |---|---:|---:|:--:|
-| Solo sensores | 0,65 | 48 | ✅ |
-| **Por defecto** (+10 min de cámara) | **1,08** | **28** | ✅ |
-| Cámara 1 h al día | 3,10 | 10 | ✅ |
+| Solo sensores | 0,65 | 47 | ✅ |
+| **Por defecto** (+10 min de cámara) | **1,09** | **28** | ✅ |
+| Cría: sensores 5 min + 2 fotos de identificación | 1,31 | 24 | ✅ |
+| Cámara 1 h al día | 3,11 | 10 | ✅ |
 | Cámara fija 4 h | 10,13 | 3 | ⚠️ justo |
-| Cámara fija 24 h | 57,40 | 0,5 | ❌ |
+| Cámara fija 24 h | 57,41 | 0,5 | ❌ |
 
 Detalle: [hardware/energy.es.md](hardware/energy.es.md)
 
@@ -107,8 +149,8 @@ Vista en directo, gráficas, galería, baterías y previsión de autonomía ante
 
 <table>
 <tr>
-<td valign="top" width="68%"><img src="docs/images/panel_en.jpg" alt="Panel web" width="100%"></td>
-<td valign="top" width="32%"><img src="docs/images/panel_es.jpg" alt="Panel web" width="100%"></td>
+<td valign="top" width="50%"><img src="docs/images/panel_es.jpg" alt="Panel web" width="100%"></td>
+<td valign="top" width="50%"><img src="docs/images/panel_en.jpg" alt="Panel web" width="100%"></td>
 </tr>
 </table>
 
@@ -116,7 +158,8 @@ Vista en directo, gráficas, galería, baterías y previsión de autonomía ante
 
 | Quieres | Ve a |
 |---|---|
-| 📘 Guía de montaje, 24 páginas | [PDF en español](docs/es/BirdSync_guia_de_montaje.pdf) · [English PDF](docs/en/BirdSync_assembly_guide.pdf) |
+| 🧩 Plano ilustrado en 3 hojas A3 (EN/ES) | [BirdSync_assembly_plan_A3_en_es.pdf](docs/BirdSync_assembly_plan_A3_en_es.pdf) |
+| 📘 Guía de montaje, 26 páginas | [PDF en español](docs/es/BirdSync_guia_de_montaje.pdf) · [English PDF](docs/en/BirdSync_assembly_guide.pdf) |
 | 🧊 Escena de Blender | [birdsync.blend](output/blend/birdsync.blend) |
 | 🖨️ Piezas para imprimir | [output/stl/](output/stl) |
 | 🪵 Versión en madera y forro | [plans/output/](plans/output): SVG 1:1, DXF, lista de corte |
@@ -132,6 +175,12 @@ Vista en directo, gráficas, galería, baterías y previsión de autonomía ante
 | Material | ASA o PETG, unos 1,7 kg si fuera macizo |
 
 Recomendado: boquilla 0,4 mm, capas de 0,2 mm, 4 paredes, giroide 20–30 %. No PLA.
+
+### Plano de montaje (A3)
+
+Estilo manual de juguete, en inglés y español en las mismas hojas: piezas numeradas, dónde va cada una, cómo se apilan los módulos y lista de piezas. Imprime en A3 apaisado.
+
+<p align="center"><a href="docs/BirdSync_assembly_plan_A3_en_es.pdf"><img src="docs/images/assembly_plan.jpg" alt="Primera hoja del plano de montaje A3" width="100%"></a></p>
 
 ### El montaje de un vistazo
 
@@ -168,7 +217,7 @@ Abre <http://127.0.0.1:8080>. La contraseña se escribe en `software/data/first-
 
 ### Firmware
 
-Necesita [PlatformIO](https://platformio.org/). Tamaño compilado: 68,9 % de la flash y 8,3 % de la RAM.
+Necesita [PlatformIO](https://platformio.org/). Tamaño compilado: 69,8 % de la flash y 8,6 % de la RAM.
 
 ```bash
 make firmware
@@ -180,6 +229,12 @@ Necesita Blender 5.2, `uv` y un compilador de C++. Todas las medidas están en [
 
 ```bash
 make all
+```
+
+Solo el plano A3:
+
+```bash
+make poster
 ```
 
 Las imágenes y animaciones de esta página:
@@ -205,9 +260,11 @@ i18n/        textos en inglés y español
 | Área | Estado |
 |---|---|
 | Modelo 3D: estanco, cabe en la cama, parejas comprobadas y puerta sin colisiones | ✅ comprobado por software |
-| Lógica de control (84 comprobaciones) y software de la Pi (11 pruebas) | ✅ superadas |
+| Lógica de control e inteligente (1307 comprobaciones con datos inventados) y software de la Pi (15 pruebas) | ✅ superadas |
 | Panel web en simulación | ✅ probado en navegador |
 | Firmware del ESP32 | ✅ compila · ⬜ sin probar en la placa |
+| Actividad, especie, fases y avisos con aves reales | ⬜ ajustados solo con datos inventados |
+| Modelo de imagen | ⬜ nunca ejecutado con el modelo real |
 | Medidas reales de componentes | ⬜ varias sin verificar |
 | Circuito de conmutación de baterías | ⬜ solo diseño — probar antes en mesa |
 | Impresión, estanqueidad, calor, Bluetooth, cámaras, consumo | ⬜ requiere prototipo |

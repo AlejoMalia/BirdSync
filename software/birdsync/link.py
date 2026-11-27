@@ -88,10 +88,10 @@ def build_simulator():
     """Compiles the firmware's control logic for this computer."""
     src = REPO / "firmware" / "test_host"
     binary = src / "build" / "sim"
-    sources = [src / "sim_main.cpp", REPO / "firmware" / "lib" / "core" / "core.cpp"]
-    header = REPO / "firmware" / "lib" / "core" / "core.h"
+    core = REPO / "firmware" / "lib" / "core"
+    sources = [src / "sim_main.cpp", core / "core.cpp", core / "smart.cpp"]
     if binary.exists() and binary.stat().st_mtime >= max(
-            p.stat().st_mtime for p in sources + [header]):
+            p.stat().st_mtime for p in sources + list(core.glob("*.h"))):
         return binary
     compiler = shutil.which("c++") or shutil.which("g++") or shutil.which("clang++")
     if not compiler:

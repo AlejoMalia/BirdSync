@@ -146,7 +146,6 @@
   "help_counter": "Mantiene despierto el controlador: gasta más.",
   "help_heat": "Aporta como mucho unos pocos grados. Apagado por defecto.",
   "help_heat_below_c": "Requiere nivel Pleno y sol.",
-  "alert_hot": "El nido está demasiado caliente. Abre la ventilación de verano y revisa la sombra.",
   "pi_off": "La sesión terminó: en el equipo real la Raspberry Pi se está apagando.",
   "err_generic": "Algo ha fallado",
   "err_password": "Contraseña incorrecta.",
@@ -154,7 +153,88 @@
   "err_battery_low": "Batería muy baja: la reserva se guarda para los sensores.",
   "err_camera_off": "La cámara está apagada.",
   "err_invalid": "Revisa los valores: alguno no es válido.",
-  "err_device": "Un dispositivo no responde."
+  "err_device": "Un dispositivo no responde.",
+  "at_home": "Ave en casa",
+  "yes": "Sí",
+  "no": "No",
+  "visits_today": "Visitas hoy",
+  "resident": "Inquilino",
+  "resident_unknown": "Especie sin decidir",
+  "forget_resident": "Nuevo inquilino: aprender de nuevo",
+  "confirm_forget": "¿Olvidar los pesos, votos de imagen y fase aprendidos?",
+  "best_guess": "Candidato más probable",
+  "median_weight": "Peso habitual del visitante",
+  "visits_word": "visitas",
+  "picture_votes": "Votos por imagen",
+  "last_visit": "Última visita",
+  "heat_limit": "aviso de calor a",
+  "model_note": "Las estimaciones por imagen están activas mientras hay cámara.",
+  "no_model_note": "No hay modelo de imagen instalado: la especie se estima solo por el peso.",
+  "alert_log": "Últimos avisos",
+  "alert_word": "Aviso",
+  "started": "Inicio",
+  "ended": "Fin",
+  "still_active": "sigue activo",
+  "no_alerts": "Sin avisos por ahora.",
+  "visits_chart": "Visitas",
+  "presence_chart": "Tiempo en casa",
+  "smart_settings": "Inquilino y comportamiento automático",
+  "hemisphere_north": "Norte",
+  "hemisphere_south": "Sur",
+  "reason_identify": "Encendida, identificando al inquilino",
+  "species_auto": "Automática",
+  "species_generic": "Genérica (sin especie)",
+  "cfg_species": "Especie",
+  "help_species": "Automática usa el peso de las visitas y las imágenes.",
+  "cfg_hole_mm": "Anillo de entrada montado",
+  "help_hole_mm": "Se descartan las aves que no caben.",
+  "cfg_hemisphere": "Hemisferio",
+  "help_hemisphere": "Desplaza la temporada de cría.",
+  "cfg_adapt": "Adaptarse a especie y temporada",
+  "help_adapt": "Cambia cada cuánto se leen los sensores y el aviso de calor.",
+  "cfg_activity": "Detectar actividad con la báscula",
+  "help_activity": "Pesa en cada despertar; gasta muy poco.",
+  "cfg_bird_min_g": "Peso que cuenta como ave (g)",
+  "help_bird_min_g": "Bájalo para aves muy pequeñas.",
+  "cfg_id_photos": "Fotos de identificación al día",
+  "help_id_photos": "0 = no. Enciende la Pi 2 minutos con un ave dentro.",
+  "alert_nest_hot": "Nido demasiado caliente",
+  "advice_nest_hot": "Abre la ventilación de verano y revisa la sombra.",
+  "alert_nest_cold": "Nido frío con pollos",
+  "advice_nest_cold": "No abras la caja; comprueba que las correderas de invierno estén cerradas.",
+  "alert_temp_rise": "Temperatura subiendo deprisa",
+  "advice_temp_rise": "Probablemente le da el sol directo a la casa.",
+  "alert_damp": "Nido húmedo",
+  "advice_damp": "Busca filtraciones y revisa drenajes y ventilación.",
+  "alert_storm": "Presión cayendo deprisa",
+  "advice_storm": "Puede acercarse mal tiempo.",
+  "alert_frost": "Helada en el exterior",
+  "advice_frost": "La batería no carga bajo cero.",
+  "alert_heatwave": "Ola de calor en el exterior",
+  "advice_heatwave": "Asegura que la casa tenga sombra.",
+  "alert_unusual": "Temperatura de nido anómala",
+  "advice_unusual": "El nido se aleja de lo normal a esta hora.",
+  "alert_sensor": "Un sensor no responde",
+  "advice_sensor": "Revisa los cables de los sensores de nido y exterior.",
+  "alert_no_visits": "Horas sin ningún adulto",
+  "advice_no_visits": "Observa sin abrir la caja.",
+  "alert_heavy_visitor": "Visitante pesado en el nido",
+  "advice_heavy_visitor": "Posible intruso: mira las cámaras.",
+  "phase_unknown": "observando todavía",
+  "phase_empty": "vacía",
+  "phase_roosting": "refugio nocturno",
+  "phase_prospecting": "visitas y construcción",
+  "phase_incubation": "incubando",
+  "phase_nestlings": "pollos en el nido",
+  "phase_fledged": "los pollos han volado",
+  "species_blue_tit": "Herrerillo común",
+  "species_coal_tit": "Carbonero garrapinos",
+  "species_crested_tit": "Herrerillo capuchino",
+  "species_great_tit": "Carbonero común",
+  "species_pied_flycatcher": "Papamoscas cerrojillo",
+  "species_tree_sparrow": "Gorrión molinero",
+  "species_nuthatch": "Trepador azul",
+  "species_house_sparrow": "Gorrión común"
  },
  "ble": {
   "title": "Control Bluetooth de BirdSync",
@@ -171,7 +251,10 @@
   "pass": "Contraseña de la red",
   "send": "Enviar",
   "unsupported": "Este navegador no tiene Web Bluetooth.",
-  "wifi_note": "La casa los guarda solo hasta que la Raspberry Pi los lee: enciende la cámara después."
+  "wifi_note": "La casa los guarda solo hasta que la Raspberry Pi los lee: enciende la cámara después.",
+  "activity": "Actividad",
+  "alerts": "Avisos",
+  "profile": "Inquilino"
  },
  "pdf": {
   "title": "BirdSync — Guía de montaje",
@@ -301,7 +384,7 @@
    "Uso"
   ],
   "i2c_title": "Direcciones I2C del bus del ESP32",
-  "assembly_intro": "En naranja, lo que se añade en cada paso. No conectes las baterías hasta cablear y revisar el paso 2. Aprieta los tornillos con suavidad: roscan en plástico.",
+  "assembly_intro": "En naranja, lo que se añade en cada paso. No conectes las baterías hasta cablear y revisar el paso 2. Aprieta los tornillos con suavidad: roscan en plástico. El plano ilustrado en hojas A3 (docs/BirdSync_assembly_plan_A3_en_es.pdf) muestra cómo encaja cada pieza.",
   "steps": {
    "sled": [
     "Bandeja de electrónica",
@@ -494,8 +577,90 @@
    "Funcionan las dos cámaras, la luz infrarroja, el micrófono, la báscula y el contador.",
    "Prueba de manguera: sin agua en la bahía de electrónica.",
    "Día soleado: el nido no pasa de 35 °C con las correderas abiertas.",
+   "La actividad de la báscula, los avisos, la especie y la fase aprendidas coinciden con lo que ves por cámara.",
    "Una semana en exterior antes de la época de cría."
-  ]
+  ],
+  "s_smart": "Comportamiento inteligente: actividad, avisos y especie",
+  "smart_intro": "El ESP32 aprende quién vive en la casa y cambia su forma de trabajar. Todo funciona con la Raspberry Pi apagada, salvo las estimaciones por imagen.",
+  "smart_list": [
+   "Actividad: la báscula se lee en cada despertar (30 s). Un salto de 5 g o más cuenta como un ave; su peso es la diferencia con el nido vacío, que se sigue a medida que se suman material y pollos.",
+   "Las visitas más cortas que el periodo de despertar pueden perderse. El contador de entrada opcional capta cada paso, pero gasta más.",
+   "Especie: tras 8 visitas el peso habitual se compara con la tabla de especies, descartando las aves que no caben por el anillo. Solo decide con un 70 % de confianza; las parecidas (los páridos pequeños) necesitan imágenes o que la elijas en el panel.",
+   "Imágenes: requiere un modelo instalado con install.sh --with-bird-model. Las fotos de identificación están apagadas por defecto (0 al día).",
+   "Nuevo inquilino: pulsa 'aprender de nuevo' en el panel."
+  ],
+  "smart_phase_title": "Fases y qué cambia",
+  "smart_phases": [
+   [
+    "Fase",
+    "Se reconoce por",
+    "La casa"
+   ],
+   [
+    "Observando todavía",
+    "Primer día",
+    "Tus ajustes"
+   ],
+   [
+    "Vacía",
+    "Días sin visitas",
+    "Sensores cada 30 min o más"
+   ],
+   [
+    "Refugio nocturno",
+    "Duerme allí, fuera de día",
+    "Sensores cada 20 min o más"
+   ],
+   [
+    "Visitas y construcción",
+    "Visitas en temporada",
+    "Tus ajustes"
+   ],
+   [
+    "Incubando",
+    "Dos días y noches casi siempre sentada",
+    "Sensores cada 5 min; aviso de calor a 34-36 °C"
+   ],
+   [
+    "Pollos en el nido",
+    "Dos días de muchas visitas cortas",
+    "Igual, más aviso de nido frío"
+   ],
+   [
+    "Los pollos han volado",
+    "Dos días sin visitas",
+    "Tus ajustes y después vacía"
+   ]
+  ],
+  "smart_alert_title": "Avisos",
+  "smart_alert_head": [
+   "Aviso",
+   "Salta cuando",
+   "Qué hacer"
+  ],
+  "smart_alerts": {
+   "nest_hot": "Nido en el límite de calor o por encima",
+   "nest_cold": "Con pollos y nido a 8-9 °C o menos",
+   "temp_rise": "Sube 6 °C en 45 min",
+   "damp": "88 % de humedad durante una hora",
+   "storm": "Caen 3 hPa en unas tres horas",
+   "frost": "-3 °C o menos fuera",
+   "heatwave": "35 °C o más fuera",
+   "unusual": "Muy lejos de lo aprendido para esa hora (tras varios días)",
+   "sensor": "Dos lecturas fallidas o imposibles",
+   "no_visits": "En cría, de día, nadie en 4 horas",
+   "heavy_visitor": "60 g o más sobre el nido vacío"
+  },
+  "smart_species_title": "Especies",
+  "smart_species_head": [
+   "Especie",
+   "Peso (g)",
+   "Agujero (mm)",
+   "Temporada (meses)",
+   "Incubación (días)",
+   "En el nido (días)"
+  ],
+  "smart_species_note": "Valores de referencia, en parte contrastados con BTO BirdFacts y en parte aproximados (ver hardware/species.es.md). Los avisos se ven en el panel y por Bluetooth; no hay notificaciones push."
  },
  "parts": {
   "base_lid": "Tapa inferior",
@@ -522,5 +687,39 @@
   "cable_channel_upper": "Canal trasero superior",
   "wall_bracket_lower": "Soporte de pared inferior",
   "wall_bracket_upper": "Soporte de pared superior"
+ },
+ "poster": {
+  "title": "Plano de montaje",
+  "pages": [
+   "Electrónica y base",
+   "Nido, tejado y pared",
+   "Cómo se apilan los módulos"
+  ],
+  "sheet": "Hoja",
+  "stack": "Apila los módulos de abajo arriba",
+  "finished": "Casa terminada",
+  "marks": {
+   "stack": "A",
+   "finished": "B"
+  },
+  "parts": "Piezas",
+  "printed": "Impresas",
+  "bought": "Compradas",
+  "bought_names": {
+   "cells": "Celda LiFePO4",
+   "charger": "Cargador solar",
+   "ina228": "Monitor de batería INA228",
+   "hx711": "Amplificador de báscula HX711",
+   "boost_5v": "Elevador a 5 V",
+   "pi_zero_2w": "Raspberry Pi Zero 2 W",
+   "esp32": "Placa ESP32",
+   "load_cell": "Célula de carga",
+   "usb_camera": "Cámara USB exterior",
+   "camera_module": "Cámara interior",
+   "solar_panel": "Panel solar"
+  },
+  "choose": "elige uno",
+  "fit_line": "dónde va cada pieza",
+  "pale": "Las piezas pálidas ya están puestas. Tornillos y cables: ver la guía."
  }
 }

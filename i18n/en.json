@@ -146,7 +146,6 @@
   "help_counter": "Keeps the controller awake: uses more energy.",
   "help_heat": "Gives only a few degrees at most. Off by default.",
   "help_heat_below_c": "Needs Full level and sun.",
-  "alert_hot": "The nest is too hot. Open the summer vents and check the shade.",
   "pi_off": "The camera session ended: on real hardware the Raspberry Pi is now shutting down.",
   "err_generic": "Something went wrong",
   "err_password": "Wrong password.",
@@ -154,7 +153,88 @@
   "err_battery_low": "Battery too low: the reserve is kept for the sensors.",
   "err_camera_off": "The camera is off.",
   "err_invalid": "Check the values: one of them is not valid.",
-  "err_device": "A device did not respond."
+  "err_device": "A device did not respond.",
+  "at_home": "Bird at home",
+  "yes": "Yes",
+  "no": "No",
+  "visits_today": "Visits today",
+  "resident": "Resident",
+  "resident_unknown": "Species not decided",
+  "forget_resident": "New occupant: learn again",
+  "confirm_forget": "Forget the weights, picture votes and phase learned so far?",
+  "best_guess": "Best guess",
+  "median_weight": "Typical visitor weight",
+  "visits_word": "visits",
+  "picture_votes": "Picture votes",
+  "last_visit": "Last visit",
+  "heat_limit": "heat alert at",
+  "model_note": "Picture guesses are active while a camera is on.",
+  "no_model_note": "No picture model installed: the species is estimated by weight only.",
+  "alert_log": "Latest alerts",
+  "alert_word": "Alert",
+  "started": "Started",
+  "ended": "Ended",
+  "still_active": "still active",
+  "no_alerts": "No alerts so far.",
+  "visits_chart": "Visits",
+  "presence_chart": "Time at home",
+  "smart_settings": "Resident and automatic behaviour",
+  "hemisphere_north": "Northern",
+  "hemisphere_south": "Southern",
+  "reason_identify": "On, identifying the resident",
+  "species_auto": "Automatic",
+  "species_generic": "Generic (no species)",
+  "cfg_species": "Species",
+  "help_species": "Automatic uses visitor weight and pictures.",
+  "cfg_hole_mm": "Entrance ring fitted",
+  "help_hole_mm": "Birds that cannot get in are ruled out.",
+  "cfg_hemisphere": "Hemisphere",
+  "help_hemisphere": "Shifts the breeding season.",
+  "cfg_adapt": "Adapt to species and season",
+  "help_adapt": "Changes how often sensors are read and the heat alert.",
+  "cfg_activity": "Detect activity with the scale",
+  "help_activity": "Weighs on every wake-up; costs very little.",
+  "cfg_bird_min_g": "Weight that counts as a bird (g)",
+  "help_bird_min_g": "Lower it for very small birds.",
+  "cfg_id_photos": "Identification photos a day",
+  "help_id_photos": "0 = off. Wakes the Pi for 2 minutes while a bird is inside.",
+  "alert_nest_hot": "Nest too hot",
+  "advice_nest_hot": "Open the summer vents and check the shade.",
+  "alert_nest_cold": "Cold nest with chicks",
+  "advice_nest_cold": "Do not open the box; check that the winter shutters are closed.",
+  "alert_temp_rise": "Temperature rising fast",
+  "advice_temp_rise": "Probably direct sun on the house.",
+  "alert_damp": "Damp nest",
+  "advice_damp": "Check for leaks and open the drains and vents.",
+  "alert_storm": "Pressure falling fast",
+  "advice_storm": "Bad weather may be coming.",
+  "alert_frost": "Frost outdoors",
+  "advice_frost": "The battery will not charge below zero.",
+  "alert_heatwave": "Heat wave outdoors",
+  "advice_heatwave": "Make sure the house is shaded.",
+  "alert_unusual": "Unusual nest temperature",
+  "advice_unusual": "The nest differs from what is normal at this hour.",
+  "alert_sensor": "Sensor not answering",
+  "advice_sensor": "Check the cables of the nest and outdoor sensors.",
+  "alert_no_visits": "No parent for hours",
+  "advice_no_visits": "Watch without opening the box.",
+  "alert_heavy_visitor": "Heavy visitor on the nest",
+  "advice_heavy_visitor": "Possible intruder: look at the cameras.",
+  "phase_unknown": "still observing",
+  "phase_empty": "empty",
+  "phase_roosting": "night shelter",
+  "phase_prospecting": "visits and nest building",
+  "phase_incubation": "incubating",
+  "phase_nestlings": "chicks in the nest",
+  "phase_fledged": "chicks have left",
+  "species_blue_tit": "Blue tit",
+  "species_coal_tit": "Coal tit",
+  "species_crested_tit": "Crested tit",
+  "species_great_tit": "Great tit",
+  "species_pied_flycatcher": "Pied flycatcher",
+  "species_tree_sparrow": "Tree sparrow",
+  "species_nuthatch": "Nuthatch",
+  "species_house_sparrow": "House sparrow"
  },
  "ble": {
   "title": "BirdSync Bluetooth control",
@@ -171,7 +251,10 @@
   "pass": "Network password",
   "send": "Send",
   "unsupported": "This browser has no Web Bluetooth.",
-  "wifi_note": "The house keeps them only until the Raspberry Pi reads them: turn the camera on afterwards."
+  "wifi_note": "The house keeps them only until the Raspberry Pi reads them: turn the camera on afterwards.",
+  "activity": "Activity",
+  "alerts": "Alerts",
+  "profile": "Resident"
  },
  "pdf": {
   "title": "BirdSync — Assembly guide",
@@ -301,7 +384,7 @@
    "Use"
   ],
   "i2c_title": "I2C addresses on the ESP32 bus",
-  "assembly_intro": "Orange marks what is added in each step. Do not connect the batteries until step 2 is wired and checked. Tighten screws gently: they bite into plastic.",
+  "assembly_intro": "Orange marks what is added in each step. Do not connect the batteries until step 2 is wired and checked. Tighten screws gently: they bite into plastic. The picture plan on A3 sheets (docs/BirdSync_assembly_plan_A3_en_es.pdf) shows how every piece fits.",
   "steps": {
    "sled": [
     "Electronics sled",
@@ -494,8 +577,90 @@
    "Both cameras, infrared light, microphone, scale and entrance counter work.",
    "Hose test: no water in the electronics bay.",
    "Sunny day: nest temperature stays below 35 °C with shutters open.",
+   "Scale activity, alerts, learned species and breeding phase agree with what you see on camera.",
    "One week outdoors before the breeding season."
-  ]
+  ],
+  "s_smart": "Smart behaviour: activity, alerts and species",
+  "smart_intro": "The ESP32 learns who lives in the house and changes how it works. Everything here runs while the Raspberry Pi is off, except the picture guesses.",
+  "smart_list": [
+   "Activity: the scale is read on every wake-up (30 s). A step of 5 g or more counts as a bird; its weight is the difference from the empty nest, which is followed as nest material and chicks add up.",
+   "Visits shorter than the wake-up period can be missed. The optional entrance counter catches every passage but uses more energy.",
+   "Species: after 8 visits the usual weight is compared with the species table, leaving out birds that do not fit the entrance ring. It decides only with 70 % confidence; similar birds (the small tits) need pictures or your choice in the panel.",
+   "Pictures: needs a model installed with install.sh --with-bird-model. Identification photos are off by default (0 a day).",
+   "A new occupant: press 'learn again' in the panel."
+  ],
+  "smart_phase_title": "Phases and what changes",
+  "smart_phases": [
+   [
+    "Phase",
+    "Recognised by",
+    "The house"
+   ],
+   [
+    "Still observing",
+    "First day",
+    "Your settings"
+   ],
+   [
+    "Empty",
+    "No visits for days",
+    "Sensors every 30 min or more"
+   ],
+   [
+    "Night shelter",
+    "Sleeps there, away by day",
+    "Sensors every 20 min or more"
+   ],
+   [
+    "Visits and nest building",
+    "Visits in season",
+    "Your settings"
+   ],
+   [
+    "Incubating",
+    "Two days and nights mostly sitting",
+    "Sensors every 5 min; heat alert at 34-36 °C"
+   ],
+   [
+    "Chicks in the nest",
+    "Two days of many short visits",
+    "Same, plus cold-nest alert"
+   ],
+   [
+    "Chicks have left",
+    "Two days without visits",
+    "Your settings, then empty"
+   ]
+  ],
+  "smart_alert_title": "Alerts",
+  "smart_alert_head": [
+   "Alert",
+   "Raised when",
+   "What to do"
+  ],
+  "smart_alerts": {
+   "nest_hot": "Nest at the heat limit or above",
+   "nest_cold": "Chicks and nest at 8-9 °C or below",
+   "temp_rise": "6 °C up within 45 min",
+   "damp": "88 % humidity for an hour",
+   "storm": "3 hPa lost in about three hours",
+   "frost": "-3 °C outdoors or below",
+   "heatwave": "35 °C outdoors or above",
+   "unusual": "Far from what was learned for that hour (after several days)",
+   "sensor": "Two failed or impossible readings",
+   "no_visits": "Breeding, daylight, nobody for 4 hours",
+   "heavy_visitor": "60 g or more over the empty nest"
+  },
+  "smart_species_title": "Species",
+  "smart_species_head": [
+   "Species",
+   "Weight (g)",
+   "Entrance (mm)",
+   "Season (months)",
+   "Incubation (days)",
+   "In the nest (days)"
+  ],
+  "smart_species_note": "Reference values, partly checked against BTO BirdFacts and partly approximate (see hardware/species.md). Alerts are shown in the panel and over Bluetooth; there are no push notifications."
  },
  "parts": {
   "base_lid": "Base lid",
@@ -522,5 +687,39 @@
   "cable_channel_upper": "Back channel, upper",
   "wall_bracket_lower": "Wall bracket, lower",
   "wall_bracket_upper": "Wall bracket, upper"
+ },
+ "poster": {
+  "title": "Assembly plan",
+  "pages": [
+   "Electronics and base",
+   "Nest, roof and wall",
+   "How the modules stack"
+  ],
+  "sheet": "Sheet",
+  "stack": "Stack the modules from the bottom up",
+  "finished": "Finished house",
+  "marks": {
+   "stack": "A",
+   "finished": "B"
+  },
+  "parts": "Parts",
+  "printed": "Printed",
+  "bought": "Bought",
+  "bought_names": {
+   "cells": "LiFePO4 cell",
+   "charger": "Solar charger",
+   "ina228": "Battery monitor INA228",
+   "hx711": "Scale amplifier HX711",
+   "boost_5v": "5 V boost converter",
+   "pi_zero_2w": "Raspberry Pi Zero 2 W",
+   "esp32": "ESP32 board",
+   "load_cell": "Load cell",
+   "usb_camera": "Outdoor USB camera",
+   "camera_module": "Indoor camera",
+   "solar_panel": "Solar panel"
+  },
+  "choose": "choose one",
+  "fit_line": "where each piece goes",
+  "pale": "Pale pieces are already in place. Screws and wiring: see the guide."
  }
 }
